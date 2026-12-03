@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gozdni sadovnjak Korita</title>
+<meta name="description" content="3D načrt gozdnega sadovnjaka na parceli 856/1, k. o. 1432 Korita, na dejanskem LiDAR terenu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f2ec;--panel:#ffffff;--ink:#1f2420;--quiet:#5d665f;--line:#d9d6cc;--accent:#2f6b3a;--accent-soft:#e3efe3;--chip:#efece4;--sky1:#cfe3ef;--sky2:#eef3ee}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#151816;--panel:#1d211e;--ink:#e8ece8;--quiet:#a3ada5;--line:#333a35;--accent:#7cc48a;--accent-soft:#25352a;--chip:#262b27;--sky1:#1b2733;--sky2:#151816}}
+:root[data-theme="dark"]{--bg:#151816;--panel:#1d211e;--ink:#e8ece8;--quiet:#a3ada5;--line:#333a35;--accent:#7cc48a;--accent-soft:#25352a;--chip:#262b27;--sky1:#1b2733;--sky2:#151816}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:12px 16px 8px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font-size:17px;margin:0 0 4px;font-weight:600}
+.sub{color:var(--quiet);font-size:12.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--chip);border-radius:999px;padding:3px 10px;font-size:12px}
+.chip b{font-weight:600}
+main{flex:1;display:flex;min-height:0;position:relative}
+#view{flex:1;position:relative;min-width:0;background:linear-gradient(var(--sky1),var(--sky2))}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+aside{width:300px;border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:14px 16px}
+aside h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--quiet);margin:14px 0 6px;font-weight:600}
+aside h2:first-child{margin-top:0}
+aside p,aside li{font-size:13px;margin:0 0 6px}
+aside ul{padding-left:18px;margin:0}
+.leg{font-size:12.5px}.leg .gh{display:flex;justify-content:space-between;align-items:center;margin:10px 0 4px}.leg .gh:first-child{margin-top:0}.leg .it{display:grid;grid-template-columns:20px 14px 1fr;gap:8px;align-items:center;padding:4px 0;cursor:pointer}.leg .it input{width:18px;height:18px;margin:0;accent-color:var(--accent)}.zq{color:var(--quiet)}button.mini{font-size:11.5px;padding:3px 8px}.allrow{display:flex;gap:6px;margin-bottom:8px}
+.sw{width:12px;height:12px;border-radius:50%}
+.bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px;border-top:1px solid var(--line);background:var(--panel);align-items:center}
+button{font:inherit;font-size:12.5px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);font-weight:600}
+.sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+label.sl{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--quiet)}
+label.sl input{width:110px}
+#info{position:absolute;left:12px;top:12px;max-width:280px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.08);display:none}
+#info b{display:block;font-size:14px;margin-bottom:2px}#zone{position:absolute;right:12px;top:12px;width:250px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.08)}#zone .q{color:var(--quiet);font-size:12px;margin:2px 0 6px}#zone .zb{display:flex;flex-wrap:wrap;gap:6px}#zone button{font-size:12px;padding:6px 9px}#zone button:disabled{opacity:.45;cursor:default}#zhint:empty{display:none}@media (max-width:820px){#zone{left:8px;right:8px;top:auto;bottom:30px;width:auto;padding:8px 10px}#info{top:8px;left:8px;right:8px;max-width:none}}
+#info .q{color:var(--quiet);font-size:12px}
+#note{position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--quiet);background:color-mix(in srgb,var(--panel) 80%,transparent);padding:3px 8px;border-radius:6px}
+#err{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--quiet)}
+@media (max-width:820px){main{flex-direction:column}aside{width:auto;border-left:0;border-top:1px solid var(--line);max-height:34%}#view{min-height:52%}label.sl input{width:80px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Gozdni sadovnjak · parcela 856/1, k. o. 1432 Korita</h1>
+  <div class="sub">Zasaditev po vzoru gozda na dejanskem reliefu (LiDAR). Klikni rastlino za podatke.</div>
+  <div class="chips" id="chips"></div>
+</header>
+<main>
+  <div id="view"><div id="info"></div><div id="zone"><b>Območje sadovnjaka</b><div id="zst" class="q">Celotna parcela</div><div class="zb"><button id="zDraw" aria-pressed="false">Označi območje</button><button id="zUndo" disabled>Razveljavi točko</button><button id="zDone" disabled>Končaj</button><button id="zPop" disabled>Odstrani zadnje</button><button id="zClear" disabled>Počisti vse</button><button id="zRe">Zgradi znova</button></div><div id="zhint" class="q"></div></div><div id="note">LiDAR DMR 1 m (ARSO), mreža 2 m · meja parcele: GURS · zasaditev je idejni načrt</div><div id="err">3D prikaz v tem brskalniku ni na voljo (WebGL).</div></div>
+  <aside>
+    <p style="font-size:12.5px;color:var(--quiet);margin:0 0 10px">Z gumbom »Označi območje« (zgoraj desno na 3D pogledu) nariši, kje na parceli bo sadovnjak; z »Dodaj območje« dodaš poljubno število območij. Zasaditev se na novo razporedi znotraj območja, ostalo ostane travnik. »Zgradi znova« naredi novo različico razporeda (drugačen zamik vrst), »Odstrani zadnje« izbriše zadnje narisano območje, »Počisti vse« vrne prvotni načrt za celo parcelo.</p>
+    <h2>Kaj je kje · izberi, kaj vidiš</h2>
+    <div class="allrow"><button class="mini" id="allOn">Pokaži vse</button><button class="mini" id="allOff">Skrij vse</button></div>
+    <div class="leg" id="leg"></div>
+    <h2>Teren</h2>
+    <p id="terr"></p>
+    <h2>Zasnova</h2>
+    <ul>
+      <li><b>Jarki in nasipi po plastnicah</b> nad vsako vrsto dreves (rjave črte) ujamejo deževnico na strmini 34 %.</li>
+      <li><b>Visoka drevesa</b> v vrstah po plastnicah, razmik ~10,5 m (kro&scaron;nja 8 m + vrzel ~¼–½ kro&scaron;nje).</li>
+      <li><b>Spodaj</b> pozno cvetoče jablane (bobovec, kanadka): hladen zrak se steka navzdol.</li>
+      <li><b>Zgoraj</b> češnje in boskop: najtoplej&scaron;i, odcedni del.</li>
+      <li><b>Sredina</b> hru&scaron;ke (tepka, viljamovka), jablane (krivopecelj, jonatan, boskop), breskve, mu&scaron;mula, renkloda.</li><li><b>Nizka drevesa</b> in <b>dušikovci</b> (sibirska akacija, goumi) v vrzelih.</li><li><b>Grmovnice</b>: ribez, josta in kosmulja v polsenci ob krošnjah; aronija in malina na soncu.</li>
+      <li><b>Začimbnice</b>: sivka, žajbelj, timijan, origano, šetraj in rožmarin v sončnih, suhih vrzelih; drobnjak, melisa, peteršilj, luštrek, koper in meta tik nad jarki, kjer je vlažneje.</li><li><b>Gilda</b> okoli vsakega visokega drevesa: 4× gabez, narcise in česen na kapnem robu, bela detelja.</li>
+      <li><b>Živa meja</b> na ozkem zgornjem delu in zahodnem robu (leska, dren, &scaron;ipek, bezeg, rakitovec).</li>
+    </ul>
+        <h2>Opombe</h2>
+    <p>V pogledu od zgoraj je sever zgoraj. Prevladujoč veter ni znan, zato je živa meja postavljena na zgornji in zahodni rob. Odmike od meje (≥ 3–4 m za visoka drevesa) preveri z mejašem. Sorte so predlog za ~350–400 m n. m.</p>
+  </aside>
+</main>
+<div class="bar" role="toolbar" aria-label="Pogledi in sloji">
+  <button data-view="bird" aria-pressed="true">Ptičji</button>
+  <button data-view="below" aria-pressed="false">Od spodaj</button>
+  <button data-view="top" aria-pressed="false">Od zgoraj</button>
+  <button id="terrainBtn" aria-pressed="false">Samo teren</button>
+  <span class="sep"></span>
+  <button data-layer="canopy" aria-pressed="true">Visoka drevesa</button>
+  <button data-layer="low" aria-pressed="true">Nizka drevesa</button>
+  <button data-layer="shrub" aria-pressed="true">Grmovnice</button>
+  <button data-layer="hedge" aria-pressed="true">Živa meja</button>
+  <button data-layer="herb" aria-pressed="true">Začimbnice</button>
+  <button data-layer="guild" aria-pressed="true">Gilde</button>
+  <button data-layer="swale" aria-pressed="true">Jarki</button>
+  <button id="lblBtn" aria-pressed="true">Napisi</button>
+  <span class="sep"></span>
+  <label class="sl">Leto <input type="range" id="year" min="1" max="20" value="12"><span id="yearV">12</span></label>
+  <label class="sl">Ura (maj) <input type="range" id="hour" min="6" max="20" step="0.25" value="15"><span id="hourV">15:00</span></label>
+</div>
+<script>window.DATA=/*DATA*/null;</script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const D=window.DATA, G=D.grid, ST=D.stats;
+const SPC={'Jablana bobovec':'#2e7d32','Jablana kanadka':'#558b2f','Jablana carjevič':'#7cb342','Jablana krivopecelj':'#00897b','Jablana jonatan':'#43a047','Jablana boskop':'#9e9d24','Hruška tepka':'#1565c0','Hruška viljamovka':'#4f83cc','Češnja (sladka)':'#c62828',
+'Češplja (domača)':'#6a1b9a','Sliva renkloda':'#ab47bc','Kutina':'#f9a825','Vinogradniška breskev':'#ef6c00','Mušmula':'#8d6e63','Kovačnik (Amelanchier)':'#d81b60','Sibirska akacija (dušikovec)':'#90a4ae','Goumi (dušikovec)':'#b0bec5',
+'Črni ribez':'#37474f','Rdeči ribez':'#e53935','Josta':'#5d4037','Kosmulja':'#9ccc65','Aronija':'#4527a0','Malina':'#f06292',
+'Sivka':'#9575cd','Žajbelj':'#a5b5a0','Timijan':'#c5a3b5','Origano':'#c0ca33','Šetraj':'#8bc34a','Rožmarin':'#4db6ac','Drobnjak':'#ce93d8','Melisa':'#aed581','Peteršilj':'#2e7d32','Luštrek':'#827717','Koper':'#dce775','Meta (v koritu)':'#26a69a','Leska':'#a1887f','Dren':'#ffb300','Šipek':'#ff7043','Črni bezeg':'#263238','Rakitovec':'#ffa726'};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ---- header + side text
+const chips=[['Površina',ST.area.toLocaleString('sl-SI')+' m²'],['Višina',ST.zmin.toFixed(0)+'–'+ST.zmax.toFixed(0)+' m n. m.'],['Naklon',ST.slope+' % ('+ST.deg+'°)'],['Lega','jugovzhodna ('+ST.az+'°)']];
+document.getElementById('chips').innerHTML=chips.map(c=>`<span class="chip">${c[0]}: <b>${c[1]}</b></span>`).join('');
+const cnt=k=>D.trees.filter(t=>t.k===k).length;
+function buildTerr(){document.getElementById('terr').textContent=`Ozka, dolga parcela (≈150 m) na pobočju z jugovzhodno lego. Višinska razlika ${Math.round(ST.zmax-ST.zmin)} m, povprečni naklon ${ST.slope} %, proti vrhu strmeje (do ~43 %). Zasajenih: ${cnt('canopy')} visokih dreves, ${cnt('low')} nizkih dreves in dušikovcev, ${cnt('shrub')} grmovnic, ${cnt('hedge')} grmov žive meje in ${cnt('herb')} gredic začimbnic.`;}buildTerr();
+const COL={canopy:'#3f8a47',low:'#79ab46',nfix:'#9fb3a3',shrub:'#b9c95a',hedge:'#8c8f3e',comfrey:'#1f4f2a',daff:'#f2c94c',swale:'#8a5a2b',border:'#e4572e'};
+const LEG=[['Visoko drevo (jablana, hruška, češnja)',COL.canopy],['Nizko drevo (češplja, kutina, breskev …)',COL.low],['Dušikovec (sibirska akacija, goumi)',COL.nfix],['Grmovnica (ribez, kosmulja, aronija …)',COL.shrub],['Živa meja',COL.hedge],['Gabez (gilda)',COL.comfrey],['Narcise in česen na kapnem robu',COL.daff],['Jarek z nasipom po plastnici',COL.swale],['Meja parcele',COL.border]];
+const GRP=[['Visoka drevesa','canopy'],['Nizka drevesa in dušikovci','low'],['Grmovnice','shrub'],['Začimbnice','herb'],['Živa meja','hedge']];
+const ZN=z=>z<362?'spodaj':(z<375?'sredina':'zgoraj');
+const hidden=new Set();const esc=t=>t.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+function buildLegend(){document.getElementById('leg').innerHTML=GRP.map(([n,k])=>{const m=new Map();D.trees.filter(t=>t.k===k).forEach(t=>{const e=m.get(t.sp)||{n:0,z:new Set()};e.n++;e.z.add(ZN(t.z));m.set(t.sp,e)});return `<div class="gh"><b>${n}</b><button class="mini" data-grp="${k}">vse / nič</button></div>`+[...m].map(([sp,e])=>`<label class="it"><input type="checkbox" ${hidden.has(sp)?'':'checked'} data-sp="${esc(sp)}" data-g="${k}"><span class="sw" style="background:${SPC[sp]}"></span><span>${esc(sp)} · ${e.n}× <span class="zq">(${[...e.z].join(', ')})</span></span></label>`).join('')}).join('')+`<div class="gh"><b>Ostalo</b></div>`+LEG.slice(5).map(l=>`<div class="it"><span></span><span class="sw" style="background:${l[1]}"></span><span>${l[0]}</span></div>`).join('');}buildLegend();
+// ---- grid
+const H=new Float32Array(G.nx*G.ny);for(let i=0;i<H.length;i++)H[i]=G.base+parseInt(G.s.substr(i*2,2),36)/10-G.hb;
+const gx=i=>G.x0+i*G.d, gz=j=>G.z0-j*G.d;
+function hAt(x,z){let fx=(x-G.x0)/G.d,fy=(G.z0-z)/G.d;let i=Math.max(0,Math.min(G.nx-2,Math.floor(fx))),j=Math.max(0,Math.min(G.ny-2,Math.floor(fy)));const tx=Math.min(1,Math.max(0,fx-i)),ty=Math.min(1,Math.max(0,fy-j));const a=H[j*G.nx+i],b=H[j*G.nx+i+1],c=H[(j+1)*G.nx+i],d=H[(j+1)*G.nx+i+1];return a*(1-tx)*(1-ty)+b*tx*(1-ty)+c*(1-tx)*ty+d*tx*ty}
+let ZONES=[],drawPts=[],drawing=false;
+function inPoly(P,x,z){let c=false;for(let k=0,l=P.length-1;k<P.length;l=k++){const[x1,z1]=P[k],[x2,z2]=P[l];if((z1>z)!==(z2>z)&&x<(x2-x1)*(z-z1)/(z2-z1)+x1)c=!c}return c}
+function inZone(x,z){return !ZONES.length||ZONES.some(P=>inPoly(P,x,z))}
+function polyArea(P){let a=0;for(let k=0,l=P.length-1;k<P.length;l=k++)a+=P[l][0]*P[k][1]-P[k][0]*P[l][1];return Math.abs(a)/2}
+const R=D.ring;function inside(x,z){let c=false;for(let k=0;k<R.length-1;k++){const[x1,z1]=R[k],[x2,z2]=R[k+1];if((z1>z)!==(z2>z)&&x<(x2-x1)*(z-z1)/(z2-z1)+x1)c=!c}return c}
+// ---- renderer
+const view=document.getElementById('view');let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){document.getElementById('err').style.display='flex';throw e}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;
+view.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xdfe8e2,220,520);
+const camera=new THREE.PerspectiveCamera(42,1,0.5,2000);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*0.48;controls.minDistance=10;controls.maxDistance=420;
+scene.add(new THREE.HemisphereLight(0xeaf3ff,0x5b5140,0.9));
+const sun=new THREE.DirectionalLight(0xfff3dd,2.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-110;sc.right=110;sc.top=120;sc.bottom=-120;sc.near=1;sc.far=500;sun.shadow.bias=-0.0006;scene.add(sun);scene.add(sun.target);
+// ---- terrain
+function terrainGeom(){const g=new THREE.BufferGeometry();const pos=[],col=[],idx=[];const cIn=new THREE.Color('#8fae5c'),cOut=new THREE.Color('#b7c49a'),cMul=new THREE.Color('#7d8a4c');
+for(let j=0;j<G.ny;j++)for(let i=0;i<G.nx;i++){const x=gx(i),z=gz(j),y=H[j*G.nx+i];pos.push(x,y,z);const ins=inside(x,z);const c=ins?cIn.clone().lerp(cMul,((i*7+j*13)%10)/30):cOut;col.push(c.r,c.g,c.b)}
+for(let j=0;j<G.ny-1;j++)for(let i=0;i<G.nx-1;i++){const a=j*G.nx+i,b=a+1,c=a+G.nx,d=c+1;idx.push(a,b,c,b,d,c)}
+g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return g}
+const terrain=new THREE.Mesh(terrainGeom(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.95}));terrain.receiveShadow=true;scene.add(terrain);
+function recolor(){const col=terrain.geometry.attributes.color;const cIn=new THREE.Color('#8fae5c'),cOut=new THREE.Color('#b7c49a'),cMul=new THREE.Color('#7d8a4c'),cMeadow=new THREE.Color('#c3cf92');let n=0;
+for(let j=0;j<G.ny;j++)for(let i=0;i<G.nx;i++){const x=gx(i),z=gz(j);let c;if(!inside(x,z))c=cOut;else if(inZone(x,z))c=cIn.clone().lerp(cMul,((i*7+j*13)%10)/30);else c=cMeadow;col.setXYZ(n++,c.r,c.g,c.b)}col.needsUpdate=true}
+// base skirt
+// ---- parcel border
+const bp=[];for(let k=0;k<R.length-1;k++){const[x1,z1]=R[k],[x2,z2]=R[k+1];const n=Math.max(1,Math.ceil(Math.hypot(x2-x1,z2-z1)/1));for(let s=0;s<=n;s++){const x=x1+(x2-x1)*s/n,z=z1+(z2-z1)*s/n;bp.push(new THREE.Vector3(x,hAt(x,z)+0.15,z))}}
+const border=new THREE.Line(new THREE.BufferGeometry().setFromPoints(bp),new THREE.LineBasicMaterial({color:COL.border}));scene.add(border);
+// ---- contours (marching squares)
+function contours(){const a=[],b=[];let mn=1e9,mx=-1e9;for(const v of H){mn=Math.min(mn,v);mx=Math.max(mx,v)}
+for(let L=Math.ceil(mn);L<=mx;L++){const arr=(Math.round(L+G.hb)%5===0)?b:a;for(let j=0;j<G.ny-1;j++)for(let i=0;i<G.nx-1;i++){const c=[H[j*G.nx+i],H[j*G.nx+i+1],H[(j+1)*G.nx+i+1],H[(j+1)*G.nx+i]];const xy=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]];const p=[];for(let k=0;k<4;k++){const u=c[k],v=c[(k+1)%4];if((u<L)!==(v<L)){const t=(L-u)/(v-u);const[x0,y0]=xy[k],[x1,y1]=xy[(k+1)%4];p.push(gx(x0+(x1-x0)*t),L+0.04,gz(y0+(y1-y0)*t))}}if(p.length===6)arr.push(...p);if(p.length===12)arr.push(...p)}}
+const g1=new THREE.BufferGeometry();g1.setAttribute('position',new THREE.Float32BufferAttribute(a,3));const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(b,3));
+const grp=new THREE.Group();grp.add(new THREE.LineSegments(g1,new THREE.LineBasicMaterial({color:0x4b5a46,transparent:true,opacity:0.55})));grp.add(new THREE.LineSegments(g2,new THREE.LineBasicMaterial({color:0x2a3326})));return grp}
+const iso=contours();iso.visible=false;scene.add(iso);
+// ---- swales
+const swale=new THREE.Group();function buildSwale(){while(swale.children.length)swale.remove(swale.children[0]);const pts=[];for(const s of D.swales)for(const q of s.s){if(!inZone((q[0]+q[3])/2,(q[2]+q[5])/2))continue;pts.push(q[0],q[1]+0.12,q[2],q[3],q[4]+0.12,q[5])}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));swale.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:COL.swale})));
+// berm strip: small boxes along segments
+const segs=[];for(const s of D.swales)for(const q of s.s)if(inZone((q[0]+q[3])/2,(q[2]+q[5])/2))segs.push(q);const box=new THREE.BoxGeometry(1,0.35,1.1);const m=new THREE.InstancedMesh(box,new THREE.MeshStandardMaterial({color:'#9a7b4f',roughness:1}),segs.length);const o=new THREE.Object3D();segs.forEach((q,k)=>{const x=(q[0]+q[3])/2,z=(q[2]+q[5])/2;const len=Math.hypot(q[3]-q[0],q[5]-q[2]);o.position.set(x,q[1]-0.05,z);o.rotation.set(0,-Math.atan2(q[5]-q[2],q[3]-q[0]),0);o.scale.set(len+0.1,1,1);o.updateMatrix();m.setMatrixAt(k,o.matrix)});m.receiveShadow=true;swale.add(m)}
+buildSwale();scene.add(swale);
+// ---- plants
+const NFIX=/dušikovec/;
+const SPEC={canopy:{r:4,h:7.5,tr:0.18,th:1.8},low:{r:2.4,h:4.5,tr:0.11,th:1.1},nfix:{r:2.0,h:3.8,tr:0.09,th:0.7},shrub:{r:0.8,h:1.5,tr:0,th:0},herb:{r:0.65,h:0.55,tr:0,th:0},hedge:{r:1.3,h:3.0,tr:0,th:0}};
+const crownG=new THREE.IcosahedronGeometry(1,2),trunkG=new THREE.CylinderGeometry(0.7,1,1,7);
+const meshes={};const trunkMat=new THREE.MeshStandardMaterial({color:'#6b5039',roughness:1});
+const guild=new THREE.Group();scene.add(guild);
+const comfG=new THREE.SphereGeometry(0.45,8,6),dafG=new THREE.SphereGeometry(0.16,6,4);
+const comfMat=new THREE.MeshStandardMaterial({color:COL.comfrey,roughness:0.9}),dafMat=new THREE.MeshStandardMaterial({color:COL.daff,roughness:0.6,emissive:'#4a3a00'});
+const nD=14;let plants=[],can=[],comf=null,daf=null;
+const labels=new THREE.Group();scene.add(labels);let labelOf=[];
+function mkLabel(txt,big){const cv=document.createElement('canvas');const fs=big?44:36;const ctx=cv.getContext('2d');ctx.font=`600 ${fs}px Inter, system-ui, sans-serif`;const w=Math.ceil(ctx.measureText(txt).width)+28;cv.width=w;cv.height=fs+22;const c2=cv.getContext('2d');c2.font=`600 ${fs}px Inter, system-ui, sans-serif`;c2.fillStyle='rgba(255,255,255,0.92)';c2.beginPath();c2.roundRect(0,0,w,cv.height,14);c2.fill();c2.fillStyle='#1f2420';c2.textBaseline='middle';c2.fillText(txt,14,cv.height/2+2);
+const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true}));const h=big?1.6:1.2;sp.scale.set(h*w/cv.height,h,1);sp.renderOrder=10;return sp}
+const short=s=>s.replace('Jablana ','J. ').replace('Hruška ','H. ').replace(' (dušikovec)','').replace(' (sladka)','').replace(' (domača)','').replace(' (Amelanchier)','');
+function buildPlants(){for(const k in meshes){const{cm,tm}=meshes[k];scene.remove(cm);cm.material.dispose();cm.dispose();if(tm){scene.remove(tm);tm.dispose()}}
+plants=D.trees.map(t=>({...t,kind:t.k==='low'&&NFIX.test(t.sp)?'nfix':t.k}));
+for(const kind of Object.keys(SPEC)){const list=plants.filter(p=>p.kind===kind);const cm=new THREE.InstancedMesh(crownG,new THREE.MeshStandardMaterial({color:'#ffffff',roughness:0.85,flatShading:true}),list.length);cm.castShadow=true;cm.receiveShadow=true;cm.userData={list};
+const c=new THREE.Color();list.forEach((p,i)=>{c.set(SPC[p.sp]||COL[kind]);cm.setColorAt(i,c)});
+let tm=null;if(SPEC[kind].th>0){tm=new THREE.InstancedMesh(trunkG,trunkMat,list.length);tm.castShadow=true}
+meshes[kind]={cm,tm,list};scene.add(cm);if(tm)scene.add(tm)}
+can=plants.filter(p=>p.kind==='canopy');
+if(comf){guild.remove(comf);guild.remove(daf);comf.dispose();daf.dispose()}
+comf=new THREE.InstancedMesh(comfG,comfMat,can.length*4);daf=new THREE.InstancedMesh(dafG,dafMat,can.length*nD);guild.add(comf,daf);
+for(const sp of labelOf){labels.remove(sp);sp.material.map.dispose();sp.material.dispose()}labelOf=[];
+for(const kind of ['canopy','low','nfix']){meshes[kind].list.forEach(p=>{const sp=mkLabel(short(p.sp),kind==='canopy');sp.userData={p,kind};labels.add(sp);labelOf.push(sp)})}}
+const o3=new THREE.Object3D();let YEAR=12;
+function grow(kind,y){const t=Math.min(1,y/({canopy:15,low:8,nfix:5,shrub:3,hedge:5,herb:1}[kind]));return Math.max(0.12,Math.pow(t,0.85))}
+function placePlants(){for(const kind of Object.keys(meshes)){const{cm,tm,list}=meshes[kind];const S=SPEC[kind];const g=grow(kind,YEAR);list.forEach((p,i)=>{const[x,,z]=p.p;const y0=hAt(x,z);const off=(hidden.has(p.sp)||!inZone(x,z))?0.0001:1;const r=S.r*g*off,h=Math.max(0.6,S.h*g),th=S.th*Math.max(0.35,g);
+o3.position.set(x,y0+th+(h-th)*0.5,z);o3.scale.set(r,(h-th)*0.55,r);o3.rotation.set(0,i,0);o3.updateMatrix();cm.setMatrixAt(i,o3.matrix);
+o3.scale.y*=off;o3.updateMatrix();cm.setMatrixAt(i,o3.matrix);if(tm){o3.position.set(x,y0+th/2,z);const tr=S.tr*Math.max(0.4,g)*1.6*off;o3.scale.set(tr,(th+0.2)*off,tr);o3.rotation.set(0,0,0);o3.updateMatrix();tm.setMatrixAt(i,o3.matrix)}});cm.instanceMatrix.needsUpdate=true;if(tm)tm.instanceMatrix.needsUpdate=true;cm.computeBoundingSphere()}
+const g=grow('canopy',YEAR);can.forEach((p,i)=>{const[x,,z]=p.p;const gs=(hidden.has(p.sp)||!inZone(x,z))?0.0001:1;for(let k=0;k<4;k++){const a=k*Math.PI/2+0.4,r=1.8;const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;o3.position.set(px,hAt(px,pz)+0.25,pz);o3.scale.set(gs,0.6*gs,gs);o3.rotation.set(0,0,0);o3.updateMatrix();comf.setMatrixAt(i*4+k,o3.matrix)}
+const rd=Math.max(2.2,4*g*0.95);for(let k=0;k<nD;k++){const a=k/nD*Math.PI*2;const px=x+Math.cos(a)*rd,pz=z+Math.sin(a)*rd;o3.position.set(px,hAt(px,pz)+0.12,pz);o3.scale.set(gs,gs,gs);o3.updateMatrix();daf.setMatrixAt(i*nD+k,o3.matrix)}});comf.instanceMatrix.needsUpdate=true;daf.instanceMatrix.needsUpdate=true}
+function placeLabels(){for(const sp of labelOf){const{p,kind}=sp.userData;const S=SPEC[kind];const g=grow(kind,YEAR);const[x,,z]=p.p;sp.position.set(x,hAt(x,z)+Math.max(0.6,S.h*g)+1.2,z);sp.visible=showLabels&&!drawing&&!terrainOnly&&!hidden.has(p.sp)&&inZone(x,z)&&layerOn[kind==='canopy'?'canopy':'low']}}
+let showLabels=true;
+buildPlants();placePlants();
+// ---- planner (re-plan inside the parcel or the marked area)
+const AZ=146*Math.PI/180,DN=[Math.sin(AZ),-Math.cos(AZ)],CT=[Math.cos(AZ),Math.sin(AZ)];
+function segD(px,pz,ax,az,bx,bz){const dx=bx-ax,dz=bz-az;const t=Math.max(0,Math.min(1,((px-ax)*dx+(pz-az)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(px-ax-t*dx,pz-az-t*dz)}
+function edgeD(P,x,z){let m=1e9;for(let k=0,l=P.length-1;k<P.length;l=k++)m=Math.min(m,segD(x,z,P[l][0],P[l][1],P[k][0],P[k][1]));return m}
+function rng(seed){let s=(seed*7919+17)%233280;return()=>{s=(s*9301+49297)%233280;return s/233280}}
+const CANL={A:['Jablana bobovec','Jablana kanadka','Jablana bobovec','Jablana kanadka','Jablana bobovec','Jablana carjevič'],B:['Hruška tepka','Hruška viljamovka','Jablana krivopecelj','Jablana jonatan','Hruška tepka','Hruška viljamovka','Jablana krivopecelj','Jablana jonatan','Jablana boskop','Jablana boskop'],C:['Češnja (sladka)','Češnja (sladka)','Jablana boskop']};
+const LOWL={A:['Češplja (domača)','Sibirska akacija (dušikovec)','Kutina','Goumi (dušikovec)','Češplja (domača)'],B:['Vinogradniška breskev','Sibirska akacija (dušikovec)','Sliva renkloda','Mušmula','Goumi (dušikovec)','Kovačnik (Amelanchier)','Vinogradniška breskev','Mušmula'],C:['Češplja (domača)','Goumi (dušikovec)','Kovačnik (Amelanchier)','Kutina','Češplja (domača)','Kovačnik (Amelanchier)']};
+const SHADEL=['Črni ribez','Kosmulja','Rdeči ribez','Josta'],SUNL=['Aronija','Malina'],HEDGEL=['Leska','Dren','Šipek','Črni bezeg','Rakitovec'];
+const DRYL=['Sivka','Žajbelj','Timijan','Origano','Šetraj','Rožmarin'],MOISTL=['Drobnjak','Melisa','Peteršilj','Luštrek','Koper','Meta (v koritu)'];
+function plan(seed){const PR=R.slice(0,-1);const act=(x,z)=>inside(x,z)&&inZone(x,z);const ed=(x,z)=>{const Z=ZONES.find(P=>inPoly(P,x,z));return Math.min(edgeD(PR,x,z),Z?edgeD(Z,x,z)+1.5:1e9)};
+const P0=PR;let cx=0,cz=0;P0.forEach(q=>{cx+=q[0];cz+=q[1]});cx/=P0.length;cz/=P0.length;
+const r=rng(seed);const uo=seed?r()*10.5:0,vo=seed?r()*10.5:0;const W=(u,v)=>[cx+u*CT[0]+v*DN[0],cz+u*CT[1]+v*DN[1]];const far=(x,z,Ls,d)=>Ls.every(o=>Math.hypot(x-o.x,z-o.z)>=d);
+const C=[],Lw=[],S=[];
+for(let v=-100+vo;v<100;v+=10.5)for(let u=-75+uo;u<75;u+=1){const[x,z]=W(u,v);if(act(x,z)&&ed(x,z)>=4&&far(x,z,C,10.5))C.push({x,z,v})}
+for(let v=-100+vo/2;v<100;v+=5.25)for(let u=-75;u<75;u+=1){const[x,z]=W(u,v);if(act(x,z)&&ed(x,z)>=3&&far(x,z,C,6.5)&&far(x,z,Lw,6))Lw.push({x,z})}
+for(let v=-100;v<100;v+=2.6)for(let u=-75;u<75;u+=0.8){const[x,z]=W(u,v);if(act(x,z)&&ed(x,z)>=1.6&&far(x,z,C,4.6)&&far(x,z,Lw,3.2)&&far(x,z,S,2.6))S.push({x,z})}
+const habs=(x,z)=>hAt(x,z)+G.hb,zn=h=>h<362?'A':(h<375?'B':'C');const T=[];const mk=(k,sp,x,z)=>T.push({k,sp,p:[+x.toFixed(2),+hAt(x,z).toFixed(2),+z.toFixed(2)],z:+habs(x,z).toFixed(1)});
+let n={A:0,B:0,C:0};[...C].sort((a,b)=>habs(a.x,a.z)-habs(b.x,b.z)).forEach(t=>{const k=zn(habs(t.x,t.z));mk('canopy',CANL[k][n[k]++%CANL[k].length],t.x,t.z)});
+n={A:0,B:0,C:0};[...Lw].sort((a,b)=>habs(a.x,a.z)-habs(b.x,b.z)).forEach(t=>{const k=zn(habs(t.x,t.z));mk('low',LOWL[k][n[k]++%LOWL[k].length],t.x,t.z)});
+let ih=0,is=0,iu=0;for(const t of S){const h=habs(t.x,t.z);if(ed(t.x,t.z)<2.4&&(h>376||t.x<-5)){mk('hedge',HEDGEL[ih++%5],t.x,t.z);continue}
+let nb=null,dd=1e9;for(const c of C){const d=Math.hypot(c.x-t.x,c.z-t.z);if(d<dd){dd=d;nb=c}}const shaded=nb&&(dd<4.9||(dd<6.5&&t.z<nb.z));shaded?mk('shrub',SHADEL[is++%4],t.x,t.z):mk('shrub',SUNL[iu++%2],t.x,t.z)}
+// swales
+const rows=new Map();C.forEach(c=>{const k=c.v.toFixed(2);if(!rows.has(k))rows.set(k,[]);rows.get(k).push(hAt(c.x,c.z))});const SW=[];
+for(const hs of rows.values()){const Lv=hs.reduce((a,b)=>a+b,0)/hs.length+1.2;const segs=[];for(let j=0;j<G.ny-1;j++)for(let i=0;i<G.nx-1;i++){const c=[H[j*G.nx+i],H[j*G.nx+i+1],H[(j+1)*G.nx+i+1],H[(j+1)*G.nx+i]];const xy=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]];const pts=[];for(let k=0;k<4;k++){const a=c[k],b=c[(k+1)%4];if((a<Lv)!==(b<Lv)){const t=(Lv-a)/(b-a);const[x0,y0]=xy[k],[x1,y1]=xy[(k+1)%4];pts.push([gx(x0+(x1-x0)*t),gz(y0+(y1-y0)*t)])}}
+if(pts.length===2){const mx=(pts[0][0]+pts[1][0])/2,mz=(pts[0][1]+pts[1][1])/2;if(act(mx,mz)&&ed(mx,mz)>1.2)segs.push([pts[0][0],Lv,pts[0][1],pts[1][0],Lv,pts[1][1]])}}SW.push({L:Lv,s:segs})}
+// herbs
+const occ=T.map(t=>[t.p[0],t.p[2],{canopy:4.2,low:2.6,shrub:1.3,hedge:1.6}[t.k]]);const HB=[];const free=(x,z,rr)=>occ.every(([ox,oz,orr])=>Math.hypot(x-ox,z-oz)>=orr+rr)&&HB.every(h=>Math.hypot(x-h.x,z-h.z)>=1.4);
+let im=0;for(const sw of SW)sw.s.forEach((q,k)=>{if(k%2)return;const mx=(q[0]+q[3])/2,mz=(q[2]+q[5])/2;for(const off of [0.9,1.6,-0.9]){const x=mx-DN[0]*off,z=mz-DN[1]*off;if(act(x,z)&&ed(x,z)>1&&free(x,z,0.1)){HB.push({x,z,sp:MOISTL[im++%6]});break}}});
+let id=0;for(let v=-100;v<100;v+=1.6)for(let u=-75;u<75;u+=1.6){const[x,z]=W(u,v);if(act(x,z)&&ed(x,z)>=1&&free(x,z,0.7))HB.push({x,z,sp:DRYL[id++%6]})}
+HB.forEach(h=>mk('herb',h.sp,h.x,h.z));return{trees:T,swales:SW}}
+const D0={trees:D.trees,swales:D.swales};let VARIANT=0;
+function rebuild(seed){if(!ZONES.length&&!seed){D.trees=D0.trees;D.swales=D0.swales}else{const r=plan(seed);D.trees=r.trees;D.swales=r.swales}buildPlants();placePlants();buildSwale();buildLegend();buildTerr()}
+
+// ---- natural surroundings: a few meadow trees outside parcel for scale
+const outer=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,7),new THREE.MeshStandardMaterial({color:'#4d6b45',roughness:1,flatShading:true}),60);{let n=0;for(let k=0;k<400&&n<60;k++){const x=G.x0+((k*97)%113)+0.5,z=G.z0-((k*61)%203)-0.5;if(inside(x,z))continue;let near=false;for(const[rx,rz]of R){if(Math.hypot(rx-x,rz-z)<14){near=true;break}}if(near)continue;if((k*13)%5)continue;o3.position.set(x,hAt(x,z)+5,z);o3.scale.set(2.6,10,2.6);o3.rotation.set(0,0,0);o3.updateMatrix();outer.setMatrixAt(n++,o3.matrix)}outer.count=n}outer.count=0;
+// person for scale near bottom tree
+const person=new THREE.Mesh(new THREE.CapsuleGeometry(0.25,1.3,4,8),new THREE.MeshStandardMaterial({color:'#c0533a'}));{const p=can[0].p;const x=p[0]-3,z=p[2]+2;person.position.set(x,hAt(x,z)+0.9,z);person.castShadow=true;scene.add(person)}
+// ---- sun
+const latR=46*Math.PI/180,decl=18.8*Math.PI/180;
+function setSun(hr){const Hh=(hr-12)*15*Math.PI/180;const se=Math.sin(latR)*Math.sin(decl)+Math.cos(latR)*Math.cos(decl)*Math.cos(Hh);const el=Math.asin(se);const az=Math.atan2(Math.sin(Hh),Math.cos(Hh)*Math.sin(latR)-Math.tan(decl)*Math.cos(latR))+Math.PI;
+const d=new THREE.Vector3(Math.cos(el)*Math.sin(az),Math.sin(el),-Math.cos(el)*Math.cos(az));sun.position.copy(d.multiplyScalar(220));sun.target.position.set(0,15,0);sun.intensity=el>0?2.4*Math.min(1,Math.sin(el)*2.5):0}
+// ---- views
+const C0=new THREE.Vector3(0,20,0);
+const VIEWS={bird:{p:[-118,92,22],t:[0,16,0]},below:{p:[0.56*135,10,0.83*135],t:[0,22,-10]},top:{p:[0,300,0.01],t:[0,20,0]}};
+let anim=null;function go(name){const v=VIEWS[name];const p1=new THREE.Vector3(...v.p),t1=new THREE.Vector3(...v.t);if(reduce){camera.position.copy(p1);controls.target.copy(t1);return}anim={p0:camera.position.clone(),t0:controls.target.clone(),p1,t1,s:performance.now()}}
+controls.addEventListener('start',()=>{anim=null});
+camera.position.set(...VIEWS.bird.p);controls.target.set(...VIEWS.bird.t);
+// ---- UI
+const press=(b,v)=>b.setAttribute('aria-pressed',String(v));
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(x=>press(x,x===b));go(b.dataset.view)}));
+const layerObjs={canopy:()=>[meshes.canopy.cm,meshes.canopy.tm,guild],low:()=>[meshes.low.cm,meshes.low.tm,meshes.nfix.cm,meshes.nfix.tm],shrub:()=>[meshes.shrub.cm],herb:()=>[meshes.herb.cm],hedge:()=>[meshes.hedge.cm],guild:()=>[guild],swale:()=>[swale]};
+const layerOn={herb:true,canopy:true,low:true,shrub:true,hedge:true,guild:true,swale:true};let terrainOnly=false;
+function applyVis(){for(const k in layerObjs)for(const o of layerObjs[k]())if(o)o.visible=false;for(const k in layerObjs){if(!layerOn[k]||terrainOnly)continue;for(const o of layerObjs[k]())if(o)o.visible=true}if(!layerOn.guild||!layerOn.canopy||terrainOnly)guild.visible=false;iso.visible=terrainOnly;person.visible=!terrainOnly;outer.visible=!terrainOnly;if(typeof placeLabels==='function')placeLabels()}
+document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.layer;layerOn[k]=!layerOn[k];press(b,layerOn[k]);applyVis()}));
+const tb=document.getElementById('terrainBtn');tb.addEventListener('click',()=>{terrainOnly=!terrainOnly;press(tb,terrainOnly);applyVis();info.style.display='none';if(terrainOnly){document.querySelectorAll('[data-view]').forEach(x=>press(x,x.dataset.view==='top'));go('top')}});
+const legEl=document.getElementById('leg');const refresh=()=>{placePlants();placeLabels()};
+legEl.addEventListener('change',e=>{const c=e.target;if(!c.dataset||!c.dataset.sp)return;c.checked?hidden.delete(c.dataset.sp):hidden.add(c.dataset.sp);refresh()});
+legEl.addEventListener('click',e=>{const b=e.target.closest('[data-grp]');if(!b)return;const boxes=[...legEl.querySelectorAll(`input[data-g="${b.dataset.grp}"]`)];const anyOn=boxes.some(x=>x.checked);boxes.forEach(x=>{x.checked=!anyOn;anyOn?hidden.add(x.dataset.sp):hidden.delete(x.dataset.sp)});refresh()});
+const setAll=on=>{legEl.querySelectorAll('input[data-sp]').forEach(x=>{x.checked=on;on?hidden.delete(x.dataset.sp):hidden.add(x.dataset.sp)});refresh()};
+document.getElementById('allOn').addEventListener('click',()=>setAll(true));document.getElementById('allOff').addEventListener('click',()=>setAll(false));
+const lb=document.getElementById('lblBtn');lb.addEventListener('click',()=>{showLabels=!showLabels;press(lb,showLabels);placeLabels()});
+const yr=document.getElementById('year'),yv=document.getElementById('yearV');yr.addEventListener('input',()=>{YEAR=+yr.value;yv.textContent=YEAR;placePlants();placeLabels()});
+const hr=document.getElementById('hour'),hv=document.getElementById('hourV');const fmt=h=>`${Math.floor(h)}:${String(Math.round((h%1)*60)).padStart(2,'0')}`;hr.addEventListener('input',()=>{hv.textContent=fmt(+hr.value);setSun(+hr.value)});setSun(15);
+// ---- zone drawing
+const zoneVis=new THREE.Group();scene.add(zoneVis);const zDraw=document.getElementById('zDraw'),zUndo=document.getElementById('zUndo'),zDone=document.getElementById('zDone'),zClear=document.getElementById('zClear'),zst=document.getElementById('zst'),zhint=document.getElementById('zhint');
+const vGeo=new THREE.SphereGeometry(0.7,12,8),vMat=new THREE.MeshBasicMaterial({color:'#ffcc33',depthTest:false});
+function zoneLine(P,closed,color){const loop=closed?[...P,P[0]]:P;const pts=[];for(let k=0;k<loop.length-1;k++){const[x1,z1]=loop[k],[x2,z2]=loop[k+1];const n=Math.max(1,Math.ceil(Math.hypot(x2-x1,z2-z1)));for(let t=0;t<=n;t++){const x=x1+(x2-x1)*t/n,z=z1+(z2-z1)*t/n;pts.push(new THREE.Vector3(x,hAt(x,z)+0.35,z))}}
+if(pts.length>1){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color,depthTest:false}));l.renderOrder=20;zoneVis.add(l)}}
+function drawZoneVis(){while(zoneVis.children.length){const c=zoneVis.children[0];zoneVis.remove(c);c.geometry&&c.geometry!==vGeo&&c.geometry.dispose()}
+ZONES.forEach(P=>zoneLine(P,true,'#ffcc33'));if(drawing&&drawPts.length){zoneLine(drawPts,false,'#ffffff');drawPts.forEach(([x,z])=>{const m=new THREE.Mesh(vGeo,vMat);m.position.set(x,hAt(x,z)+0.35,z);m.renderOrder=21;zoneVis.add(m)})}}
+function zoneSummary(){const vt=VARIANT?` · različica ${VARIANT+1}`:'';if(!ZONES.length){zst.textContent='Celotna parcela · '+ST.area.toLocaleString('sl-SI')+' m²'+vt;return}const c={canopy:0,low:0,shrub:0,herb:0,hedge:0};for(const t of D.trees)if(inZone(t.p[0],t.p[2]))c[t.k]++;
+zst.textContent=`${ZONES.length===1?'1 območje':ZONES.length+(ZONES.length<5?' območja':' območij')}, ${Math.round(ZONES.reduce((a,P)=>a+polyArea(P),0)).toLocaleString('sl-SI')} m² · ${c.canopy} visokih, ${c.low} nizkih dreves, ${c.shrub} grmovnic, ${c.herb} gredic začimbnic, ${c.hedge} grmov žive meje${vt}`}
+function zoneButtons(){press(zDraw,drawing);zDraw.textContent=drawing?'Rišem …':(ZONES.length?'Dodaj območje':'Označi območje');zUndo.disabled=!drawing||!drawPts.length;zDone.disabled=!drawing||drawPts.length<3;zClear.disabled=!ZONES.length&&!drawPts.length&&!VARIANT;zPop.disabled=drawing||!ZONES.length;zRe.disabled=drawing;zhint.textContent=drawing?(drawPts.length<3?'Klikaj po terenu znotraj rdeče meje parcele, da postaviš oglišča (vsaj 3).':'Dodaj še točke ali klikni »Končaj«.'):''}
+function applyZone(){placePlants();placeLabels();buildSwale();recolor();zoneSummary();drawZoneVis();zoneButtons();try{ZONES.length?localStorage.setItem('sad856-zone',JSON.stringify(ZONES)):localStorage.removeItem('sad856-zone');localStorage.setItem('sad856-var',String(VARIANT))}catch(e){}}
+zDraw.addEventListener('click',()=>{if(drawing)return;drawing=true;drawPts=[];info.style.display='none';if(terrainOnly)tb.click();document.querySelectorAll('[data-view]').forEach(x=>press(x,x.dataset.view==='top'));go('top');placeLabels();drawZoneVis();zoneButtons()});
+zUndo.addEventListener('click',()=>{drawPts.pop();drawZoneVis();zoneButtons()});
+zDone.addEventListener('click',()=>{if(drawPts.length<3)return;ZONES.push(drawPts.slice());drawPts=[];drawing=false;VARIANT=0;rebuild(0);applyVis();applyZone()});
+const zRe=document.getElementById('zRe');zRe.addEventListener('click',()=>{VARIANT++;info.style.display='none';rebuild(VARIANT);applyVis();applyZone()});
+const zPop=document.getElementById('zPop');zPop.addEventListener('click',()=>{ZONES.pop();VARIANT=0;rebuild(0);applyVis();applyZone()});
+zClear.addEventListener('click',()=>{ZONES=[];drawPts=[];drawing=false;VARIANT=0;rebuild(0);applyVis();applyZone()});
+try{const z=JSON.parse(localStorage.getItem('sad856-zone')||'null');if(Array.isArray(z)&&z.length){ZONES=typeof z[0][0]==='number'?[z]:z.filter(P=>Array.isArray(P)&&P.length>2)}VARIANT=+(localStorage.getItem('sad856-var')||0)||0}catch(e){}
+if(ZONES.length||VARIANT)rebuild(VARIANT);
+// ---- picking
+const info=document.getElementById('info');const ray=new THREE.Raycaster();const ndc=new THREE.Vector2();
+const LAYERNAME={canopy:'Visoko drevo (sloj 1)',low:'Nizko drevo (sloj 2)',nfix:'Dušikovec, nizko drevo/grm (sloj 2–3)',shrub:'Grmovnica (sloj 3)',herb:'Začimbnica (sloj 4, gredica ~1 m²)',hedge:'Živa meja'};
+const NOTE={canopy:'Gilda: 4× gabez (poko&scaron;en 3–4× letno kot zastirka), narcise in česen na kapnem robu, bela detelja pod kro&scaron;njo, rman in boraga na sončni strani.',low:'Polni vrzel med visokimi drevesi; obrezuj na odprto obliko.',nfix:'Veže du&scaron;ik; obrezuj in pu&scaron;čaj listje pod sosednjimi drevesi.',shrub:'Grmovnica.',herb:'Začimbnica.',hedge:'Zavetje pred vetrom, hrana in gnezdi&scaron;ča za ptice.'};
+let down=null;renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
+if(drawing){const h=ray.intersectObject(terrain,false)[0];if(!h)return;const x=h.point.x,z=h.point.z;if(!inside(x,z)){zhint.textContent='Ta točka je zunaj parcele. Klikni znotraj rdeče meje.';return}drawPts.push([x,z]);drawZoneVis();zoneButtons();return}
+
+const objs=Object.values(meshes).map(m=>m.cm).filter(m=>m.visible);const hit=ray.intersectObjects(objs,false)[0];if(!hit){info.style.display='none';return}
+const kind=Object.keys(meshes).find(k=>meshes[k].cm===hit.object);const p=meshes[kind].list[hit.instanceId];if(hidden.has(p.sp)||!inZone(p.p[0],p.p[2])){info.style.display='none';return}
+const SHN={'Črni ribez':'Prenese polsenco, zato stoji ob robu krošnje.','Rdeči ribez':'Prenese polsenco, zato stoji ob robu krošnje.','Josta':'Prenese polsenco, zato stoji ob robu krošnje.','Kosmulja':'Prenese polsenco, zato stoji ob robu krošnje.','Aronija':'Rada ima sonce; stoji v odprti vrzeli.','Malina':'Rada ima sonce; stoji v odprti vrzeli. Omeji poganjke.','Sivka':'Sončna, suha vrzel. Privablja čebele za opraševanje sadja.','Žajbelj':'Sončna, suha vrzel; odganja nekatere škodljivce.','Timijan':'Sončna, suha vrzel; nizka talna odeja, cvet za opraševalce.','Origano':'Sončna, suha vrzel; cvet privablja koristne žuželke.','Šetraj':'Sončna, suha vrzel; trajni (gorski) šetraj.','Rožmarin':'Najbolj sončno, zavetno mesto. Na ~370 m pozimi pokrij ali goji v loncu.','Drobnjak':'Vlažnejša tla nad jarkom; odganja listne uši.','Melisa':'Polsenca nad jarkom; privablja čebele.','Peteršilj':'Vlažnejša tla nad jarkom; dvoleten, pusti da se sam zaseje.','Luštrek':'Globoka, vlažna tla nad jarkom; zraste do 2 m.','Koper':'Nad jarkom; cvet privablja plenilce uši.','Meta (v koritu)':'Vlažno mesto nad jarkom; sadi v zakopano korito, sicer preraste.'};const nt=SHN[p.sp]||NOTE[kind];info.innerHTML=`<b>${p.sp}</b><div class="q">${LAYERNAME[kind]} · ${p.z.toFixed(1)} m n. m.</div><div style="margin-top:6px">${nt}</div>`;info.style.display='block'});
+// ---- resize + loop
+new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}).observe(view);
+function loop(now){requestAnimationFrame(loop);if(anim){const t=Math.min(1,(now-anim.s)/1100),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;camera.position.lerpVectors(anim.p0,anim.p1,e);controls.target.lerpVectors(anim.t0,anim.t1,e);if(t>=1)anim=null}controls.update();renderer.render(scene,camera)}
+applyVis();applyZone();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
