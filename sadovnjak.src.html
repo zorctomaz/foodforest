@@ -275,35 +275,33 @@ const TX={
  plaster:canvasTex((g,w,h)=>{g.fillStyle='#ece6d8';g.fillRect(0,0,w,h);for(let k=0;k<900;k++){g.fillStyle=`rgba(0,0,0,${Math.random()*.05})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}}),
  tile:canvasTex((g,w,h)=>{g.fillStyle='#8e3b26';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=16)for(let x=-((y/16)%2)*8;x<w;x+=16){g.fillStyle=`hsl(12,${50+((x+y)*3)%15}%,${30+((x*7+y)%10)}%)`;g.beginPath();g.moveTo(x,y);g.lineTo(x+15,y);g.lineTo(x+15,y+10);g.arc(x+7.5,y+10,7.5,0,Math.PI);g.closePath();g.fill()}})};
 const bldG=new THREE.Group();scene.add(bldG);
-{const glass=new THREE.MeshStandardMaterial({color:'#2b3a44',roughness:.2,metalness:.3}),doorM=new THREE.MeshStandardMaterial({color:'#5a3a22',roughness:.8}),frame=new THREE.MeshStandardMaterial({color:'#f4f1ea'});
+// Kot pri zidanici: stene po uradnem obrisu, streha v lokalnem sistemu stavbe (x = sleme vzdolž daljše stranice),
+// dve strešni plošči z napuščem, zatrepa na čelih; sleme na višini H2, kap iz kote pritličja H3 in etaž.
+{const mTile=new THREE.MeshStandardMaterial({map:TX.tile,roughness:.85}),mUnder=new THREE.MeshStandardMaterial({color:'#c9a16b',roughness:.9}),mFasc=new THREE.MeshStandardMaterial({color:'#8a5a32',roughness:.9});
+TX.tile.repeat.set(1,1);
 for(const b of BLD){const wood=b.mat==='les';
- const wallM=new THREE.MeshStandardMaterial({map:(wood?TX.wood:TX.plaster).clone(),roughness:.9});wallM.map.needsUpdate=true;wallM.map.repeat.set(wood?.25:.15,wood?.25:.15);
- const roofM=new THREE.MeshStandardMaterial({map:TX.tile.clone(),roughness:.8,side:THREE.DoubleSide});roofM.map.needsUpdate=true;roofM.map.repeat.set(b.L/2.2,1.6);
- // teren pod tlorisom (LiDAR DMR): najnižja in najvišja točka
- let lo=1e9,hi=-1e9;for(const[x,z]of b.ring){const y=hAt(x,z);lo=Math.min(lo,y);hi=Math.max(hi,y)}{const y=hAt(b.cx,b.cz);lo=Math.min(lo,y);hi=Math.max(hi,y)}
- const ridge=b.H2!=null?Math.max(b.H2-G.hb,hi+3):hi+(b.et>1?6.5:3.6);       // sleme (m nad bazo scene)
- const half=b.W/2,ov=.5,pitch=b.H2!=null?null:38*Math.PI/180;
- let rise=Math.min(half*Math.tan(40*Math.PI/180),(ridge-hi)*0.5);let eave=ridge-rise;if(eave<hi+2.2){eave=hi+2.2;rise=Math.max(.6,ridge-eave)}
- // stene po dejanskem tlorisu, od najnižje točke terena do kapi
- const sh=new THREE.Shape(b.ring.map(([x,z])=>new THREE.Vector2(x,-z)));const wg=new THREE.ExtrudeGeometry(sh,{depth:eave-lo+0.4,bevelEnabled:false});wg.rotateX(-Math.PI/2);
- // UV po obodu za teksturo sten
- {const pos=wg.attributes.position,uv=wg.attributes.uv;for(let k=0;k<pos.count;k++){const x=pos.getX(k),y=pos.getY(k),z=pos.getZ(k);uv.setXY(k,(x+z)*1.0,y*1.0)}uv.needsUpdate=true}
- const walls=new THREE.Mesh(wg,wallM);walls.position.y=lo-0.4;walls.castShadow=walls.receiveShadow=true;bldG.add(walls);
- // streha v lokalnem sistemu (os x vzdolž slemena)
- const R0=new THREE.Group();R0.position.set(b.cx,eave,b.cz);R0.rotation.y=b.ang;bldG.add(R0);
- const tri=new THREE.Shape([new THREE.Vector2(-half,0),new THREE.Vector2(half,0),new THREE.Vector2(0,rise)]);const gg=new THREE.ExtrudeGeometry(tri,{depth:b.L,bevelEnabled:false});gg.translate(0,0,-b.L/2);gg.rotateY(Math.PI/2);
- const gable=new THREE.Mesh(gg,wallM);gable.castShadow=true;R0.add(gable);
- const slope=Math.hypot(half+ov,rise*(half+ov)/half),a=Math.atan2(rise,half);
- for(const sgn of[1,-1]){const pl=new THREE.Mesh(new THREE.BoxGeometry(b.L+2*ov,.14,slope),roofM);pl.position.set(0,rise-((half+ov)/2)*Math.tan(a)+0.08,sgn*(half+ov)/2);pl.rotation.x=sgn*a;pl.castShadow=pl.receiveShadow=true;R0.add(pl)}
- // okna in vrata na daljših stenah (stavbe s pravokotnim tlorisom)
- const F=new THREE.Group();F.position.set(b.cx,0,b.cz);F.rotation.y=b.ang;bldG.add(F);
- const floors=Math.max(1,Math.floor((eave-hi)/2.7));
- for(const sgn of[1,-1]){const n=Math.max(1,Math.floor(b.L/3));for(let w=0;w<n;w++){const lx=-b.L/2+(w+.5)*b.L/n;
-   const gx=b.cx+Math.cos(b.ang)*lx+Math.sin(b.ang)*sgn*half,gz=b.cz-Math.sin(b.ang)*lx+Math.cos(b.ang)*sgn*half;const ground=hAt(gx,gz);
-   for(let f=0;f<floors;f++){const isDoor=sgn===1&&w===Math.floor(n/2)&&f===0;const hgt=isDoor?2.1:1.2,wid=isDoor?1:1.1;const base=isDoor?ground+0.05:ground+0.9+f*2.7;if(base+hgt>eave-0.15||base<lo-0.3)continue;
-     const m=new THREE.Mesh(new THREE.BoxGeometry(wid+.12,hgt+.12,.06),frame);m.position.set(lx,base+hgt/2,sgn*(half+.03));F.add(m);
-     const m2=new THREE.Mesh(new THREE.BoxGeometry(wid,hgt,.08),isDoor?doorM:glass);m2.position.set(lx,base+hgt/2,sgn*(half+.05));F.add(m2)}}}
- b.top=ridge;
+ const tex=(wood?TX.wood:TX.plaster).clone();tex.needsUpdate=true;tex.repeat.set(1/3,1/3);const wallM=new THREE.MeshStandardMaterial({map:tex,roughness:.9});
+ let lo=1e9,hi=-1e9;for(const[x,z]of b.ring){const y=hAt(x,z);lo=Math.min(lo,y);hi=Math.max(hi,y)}
+ const half=b.W/2,ovS=.6,ovG=.4,rt=.22;
+ const floor=b.H3!=null?b.H3-G.hb:hi;
+ const ridge=b.H2!=null?b.H2-G.hb:floor+3.4;
+ const want=ridge-(floor+2.6*Math.max(1,b.fa||1));
+ const rise=Math.min(half*Math.tan(45*Math.PI/180),Math.max(half*Math.tan(22*Math.PI/180),want));
+ const kap=ridge-rise,pr=Math.atan2(rise,half);
+ // stene: uradni obris, od najnižje točke terena do kapi
+ const sh=new THREE.Shape(b.ring.map(([x,z])=>new THREE.Vector2(x,-z)));const wg=new THREE.ExtrudeGeometry(sh,{depth:kap-lo+0.5,bevelEnabled:false});wg.rotateX(-Math.PI/2);
+ {const pos=wg.attributes.position,uv=wg.attributes.uv;for(let k=0;k<pos.count;k++)uv.setXY(k,(pos.getX(k)+pos.getZ(k)),pos.getY(k));uv.needsUpdate=true}
+ const walls=new THREE.Mesh(wg,wallM);walls.position.y=lo-0.5;walls.castShadow=walls.receiveShadow=true;bldG.add(walls);
+ // streha
+ const gR=new THREE.Group();gR.position.set(b.cx,0,b.cz);gR.rotation.y=b.ang;bldG.add(gR);
+ const run2=half+ovS,slopeL=run2/Math.cos(pr),mid=run2/2;
+ for(const side of[0,1]){const h=new THREE.Group();h.rotation.y=side*Math.PI;gR.add(h);
+  const g=new THREE.BoxGeometry(b.L+2*ovG,rt,slopeL);const p=new THREE.Mesh(g,[mFasc,mFasc,mTile,mUnder,mFasc,mFasc]);
+  p.rotation.x=pr;p.position.set(0,ridge-mid*Math.tan(pr)+rt/2/Math.cos(pr),mid);p.castShadow=p.receiveShadow=true;h.add(p)}
+ for(const sx of[-1,1]){const tri=new THREE.Shape([new THREE.Vector2(-half,kap-.02),new THREE.Vector2(half,kap-.02),new THREE.Vector2(0,ridge)]);
+  const g=new THREE.ExtrudeGeometry(tri,{depth:.25,bevelEnabled:false});const pos=g.attributes.position,uv=g.attributes.uv;for(let k=0;k<pos.count;k++)uv.setXY(k,pos.getX(k),pos.getY(k));
+  const m=new THREE.Mesh(g,wallM);m.rotation.y=Math.PI/2;m.position.x=sx>0?b.L/2-.25:-b.L/2;m.castShadow=true;gR.add(m)}
+
  // 5 m varovalni pas
  const loop=[...b.band,b.band[0]],pts=[];for(let k=0;k<loop.length-1;k++){const[x1,z1]=loop[k],[x2,z2]=loop[k+1];const n=Math.max(1,Math.ceil(Math.hypot(x2-x1,z2-z1)));for(let t=0;t<=n;t++){const x=x1+(x2-x1)*t/n,z=z1+(z2-z1)*t/n;pts.push(new THREE.Vector3(x,hAt(x,z)+0.25,z))}}
  const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:'#e0662a',dashSize:.8,gapSize:.5}));l.computeLineDistances();bldG.add(l);
