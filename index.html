@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-K485JF1MBR"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-K485JF1MBR');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Iz številke parcele do 3D zasnove gozdnega sadovnjaka na dejanskem LiDAR terenu.">
+<link rel="icon" href="favicon.ico?v=4" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=4">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=4">
+<title>FOTRA :: GOZDNI SADOVNJAK</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+  :root{
+    --dos-blue:#0000AA; --dos-blue-dark:#000077; --cyan:#55FFFF; --cyan-dim:#00AAAA;
+    --white:#FFFFFF; --yellow:#FFFF55; --grey:#AAAAAA; --green:#55FF55; --black:#000000;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; background:var(--dos-blue); color:var(--white); font-family:'VT323', monospace; }
+  body{ min-height:100svh; padding:clamp(6px,1.5vw,14px); }
+  body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:5;
+    background:repeating-linear-gradient(to bottom, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 1px, transparent 1px, transparent 3px); }
+  body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:4;
+    background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.35) 100%); animation:flicker 6s infinite steps(30); }
+  @keyframes flicker{ 0%,100%{opacity:1} 50%{opacity:.97} }
+  @media (prefers-reduced-motion: reduce){ body::after{ animation:none; } }
+
+  .screen{ border:6px double var(--cyan); min-height:calc(100svh - 2*clamp(6px,1.5vw,14px));
+    padding:clamp(1rem,4vw,1.8rem) clamp(1rem,4vw,2.2rem) 2rem; }
+  .wrap{ max-width:900px; margin:0 auto; }
+  a{ color:var(--yellow); }
+  a:focus-visible, button:focus-visible{ outline:2px solid var(--yellow); outline-offset:2px; }
+
+  .titlebar{ text-align:center; border-bottom:2px solid var(--cyan-dim); padding-bottom:.9rem; margin-bottom:1.2rem; }
+  .back{ display:inline-block; color:var(--cyan); text-decoration:none; font-size:1.2rem; margin-bottom:.4rem; }
+  .back:hover{ color:var(--yellow); }
+  h1{ margin:0; font-weight:400; color:var(--yellow); font-size:clamp(2.2rem,8vw,3.6rem); letter-spacing:.08em; line-height:1; text-shadow:3px 3px 0 var(--black); }
+  .lead{ margin:.5rem 0 0; color:var(--cyan); font-size:clamp(1.2rem,4vw,1.5rem); }
+
+  h2{ font-weight:400; font-size:clamp(1.4rem,4.5vw,1.7rem); color:var(--black); background:var(--cyan); display:inline-block; padding:0 .5rem; margin:1.6rem 0 .7rem; }
+  p, li{ font-size:clamp(1.15rem,3.6vw,1.35rem); line-height:1.3; margin:0 0 .5rem; }
+  .dim{ color:var(--grey); }
+
+  ol.steps{ list-style:none; padding:0; margin:0; counter-reset:s; }
+  ol.steps li{ counter-increment:s; display:grid; grid-template-columns:2.4rem 1fr; gap:.4rem; margin-bottom:.55rem; }
+  ol.steps li::before{ content:"[" counter(s) "]"; color:var(--yellow); }
+  ol.steps b{ color:var(--cyan); font-weight:400; }
+
+  .price{ width:100%; border-collapse:collapse; font-size:clamp(1.15rem,3.6vw,1.35rem); }
+  .price td{ padding:.35rem .2rem; border-bottom:1px dashed var(--cyan-dim); vertical-align:top; }
+  .price td:last-child{ text-align:right; white-space:nowrap; color:var(--yellow); padding-left:1rem; }
+  .price .sub{ display:block; color:var(--grey); font-size:.9em; }
+  .price tr.main td{ color:var(--white); }
+  .price tr.main td:last-child{ color:var(--black); background:var(--yellow); padding:.35rem .5rem; }
+
+  .demo{ border:2px solid var(--yellow); padding:.5rem .8rem; margin:1rem 0; color:var(--yellow); font-size:clamp(1.1rem,3.4vw,1.3rem); }
+  .frame{ border:4px double var(--cyan); background:var(--black); position:relative; }
+  .frame iframe{ display:block; width:100%; height:min(80svh,760px); border:0; background:#f4f2ec; }
+  .framebar{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:.5rem; margin-top:.5rem; }
+  .btn{ display:inline-block; background:var(--cyan); color:var(--black); text-decoration:none; padding:.15rem .7rem; font-size:1.3rem; }
+  .btn:hover{ background:var(--yellow); }
+
+  .contact{ border-top:2px solid var(--cyan-dim); margin-top:2rem; padding-top:1rem; text-align:center; }
+  .contact a{ color:var(--cyan); text-decoration:none; }
+  .contact a:hover{ color:var(--yellow); }
+  .sep{ color:var(--cyan-dim); margin:0 .6rem; }
+</style>
+</head>
+<body>
+<div class="screen"><div class="wrap">
+
+  <header class="titlebar">
+    <a class="back" href="https://fotra.net">&lt;&lt; FOTRA</a>
+    <h1>GOZDNI SADOVNJAK</h1>
+    <p class="lead">Iz številke parcele do 3D zasnove sadovnjaka, ki raste kot gozd.</p>
+  </header>
+
+  <p>Pošljete katastrsko občino in številko parcele. Iz uradnih podatkov in LiDAR posnetka pripravim zasnovo gozdnega sadovnjaka na dejanskem terenu, ki si jo ogledate v 3D, na računalniku ali telefonu.</p>
+
+  <h2>KAJ DOBITE</h2>
+  <ol class="steps">
+    <li><span><b>Mejo parcele</b> iz uradnih podatkov GURS.</span></li>
+    <li><span><b>Teren iz LiDAR posnetka</b> (ARSO, 1 m): površino, naklon, lego, višine in posledice za zasaditev, na primer kje grozi pozeba in kje je najtopleje.</span></li>
+    <li><span><b>Zasnovo gozdnega vrta po slojih</b>: visoka in nizka drevesa po plastnicah, dušikovci, grmovnice, gilde okoli dreves, jarki z nasipi, začimbnice in živa meja. Sorte so izbrane po višinskih pasovih.</span></li>
+    <li><span><b>Interaktivni 3D model</b>: sami označite eno ali več območij in zasaditev se razporedi na novo, pogledate rast od 1. do 20. leta in senco po urah, vklopite posamezne vrste, kliknete rastlino in preberete, zakaj stoji tam.</span></li>
+    <li><span><b>Seznam sadik z informativno ceno</b>, ki jo lahko sami popravite in kopirate za drevesnico.</span></li>
+  </ol>
+
+  <h2>CENIK</h2>
+  <table class="price">
+    <tr><td>3D model terena in analiza parcele<span class="sub">meja, LiDAR teren, naklon, lega, izohipse</span></td><td>90 €</td></tr>
+    <tr class="main"><td>Zasnova gozdnega sadovnjaka v 3D<span class="sub">vse zgoraj, zasaditev, označevanje območij, seznam in cena sadik</span></td><td>190 €</td></tr>
+    <tr><td>Vsaka dodatna sosednja parcela</td><td>40 €</td></tr>
+    <tr><td>Prilagoditve po meri<span class="sub">vaše sorte in rastline, dodatni pogledi, popravki</span></td><td>30 €/uro</td></tr>
+    <tr><td>Uvodni posvet (30 min, na daljavo)</td><td>brezplačno</td></tr>
+  </table>
+  <p class="dim">Cene so končne, DDV ni obračunan.</p>
+
+  <div class="demo">Orodje je v delovni verziji (demo). Spodnji primer prikazuje, kaj je mogoče.</div>
+
+  <h2>PRIMER: k. o. 1432 Korita, parceli 856/1 in 856/2</h2>
+  <p class="dim">3.956 m², 354–402 m n. m., naklon 33 %, jugovzhodna lega.</p>
+  <div class="frame">
+    <iframe src="model.html" title="3D model gozdnega sadovnjaka" loading="lazy" allow="clipboard-write"></iframe>
+  </div>
+  <div class="framebar">
+    <span class="dim">Vrti z miško ali prstom. »Seznam in cena« je v spodnji vrstici modela.</span>
+    <a class="btn" href="model.html">ODPRI CEL ZASLON</a>
+  </div>
+
+  <div class="contact">
+    <p>Za ponudbo pošljite k. o. in številko parcele.</p>
+    <p><a href="mailto:info@fotra.net">info@fotra.net</a><span class="sep">·</span><a href="tel:+38631427078">031 427 078</a><span class="sep">·</span><a href="https://fotra.net">fotra.net</a></p>
+    <p class="dim">Tomaž Zorc</p>
+  </div>
+
+</div></div>
+</body>
+</html>

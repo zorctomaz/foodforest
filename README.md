@@ -1,5 +1,7 @@
 # Gozdni sadovnjak
 
+Spletna stran: https://gozdnisadovnjak.fotra.net (`index.html`, 3D model v `model.html`).
+
 Zasnova gozdnega sadovnjaka (gozdnega vrta) na dejanski parceli, prikazana v interaktivnem 3D modelu.
 
 Primer: parceli 856/1 in 856/2, k. o. 1432 Korita (skupaj 3.956 m², 354–402 m n. m., naklon 33 %, jugovzhodna lega).
