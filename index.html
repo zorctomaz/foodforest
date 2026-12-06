@@ -24,7 +24,7 @@
   }
   *{ box-sizing:border-box; }
   html,body{ margin:0; padding:0; background:var(--dos-blue); color:var(--white); font-family:'VT323', monospace; }
-  body{ min-height:100svh; padding:clamp(6px,1.5vw,14px); }
+  body{ min-height:100svh; padding:0; }
   body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:5;
     background:repeating-linear-gradient(to bottom, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 1px, transparent 1px, transparent 3px); }
   body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:4;
@@ -32,7 +32,7 @@
   @keyframes flicker{ 0%,100%{opacity:1} 50%{opacity:.97} }
   @media (prefers-reduced-motion: reduce){ body::after{ animation:none; } }
 
-  .screen{ border:6px double var(--cyan); min-height:calc(100svh - 2*clamp(6px,1.5vw,14px));
+  .screen{ border:6px double var(--cyan); min-height:100svh;
     padding:clamp(1rem,4vw,1.8rem) clamp(1rem,4vw,2.2rem) 2rem; }
   .wrap{ max-width:900px; margin:0 auto; }
   a{ color:var(--yellow); }
