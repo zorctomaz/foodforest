@@ -102,6 +102,9 @@ label.sl input{width:110px}
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const D=window.DATA, G=D.grid, ST=D.stats;
+// Objekti iz katastra stavb (GURS) in 5 m pas okoli njih: tu ne sadimo.
+const BLD=D.buildings||[];function blocked(x,z){return BLD.some(b=>inPoly(b.band,x,z))}
+D.trees=D.trees.filter(t=>!blocked(t.p[0],t.p[2]));D.swales=D.swales.map(w=>Object.assign({},w,{s:w.s.filter(q=>!blocked((q[0]+q[3])/2,(q[2]+q[5])/2))}));
 const SPC={'Jablana bobovec':'#2e7d32','Jablana kanadka':'#558b2f','Jablana carjevič':'#7cb342','Jablana krivopecelj':'#00897b','Jablana jonatan':'#43a047','Jablana boskop':'#9e9d24','Hruška tepka':'#1565c0','Hruška viljamovka':'#4f83cc','Češnja (sladka)':'#c62828',
 'Češplja (domača)':'#6a1b9a','Sliva renkloda':'#ab47bc','Kutina':'#f9a825','Vinogradniška breskev':'#ef6c00','Mušmula':'#8d6e63','Kovačnik (Amelanchier)':'#d81b60','Sibirska akacija (dušikovec)':'#90a4ae','Goumi (dušikovec)':'#b0bec5',
 'Črni ribez':'#37474f','Rdeči ribez':'#e53935','Josta':'#5d4037','Kosmulja':'#9ccc65','Aronija':'#4527a0','Malina':'#f06292',
@@ -111,9 +114,9 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const chips=[['Površina',ST.area.toLocaleString('sl-SI')+' m²'],['Višina',ST.zmin.toFixed(0)+'–'+ST.zmax.toFixed(0)+' m n. m.'],['Naklon',ST.slope+' % ('+ST.deg+'°)'],['Lega','jugovzhodna ('+ST.az+'°)']];
 document.getElementById('chips').innerHTML=chips.map(c=>`<span class="chip">${c[0]}: <b>${c[1]}</b></span>`).join('');
 const cnt=k=>D.trees.filter(t=>t.k===k).length;
-function buildTerr(){document.getElementById('terr').textContent=`Parceli 856/1 in 856/2 skupaj: dolg pas (≈150 m), zgoraj širši na pobočju z jugovzhodno lego. Višinska razlika ${Math.round(ST.zmax-ST.zmin)} m, povprečni naklon ${ST.slope} %, proti vrhu strmeje (do ~43 %). Zasajenih: ${cnt('canopy')} visokih dreves, ${cnt('low')} nizkih dreves in dušikovcev, ${cnt('shrub')} grmovnic, ${cnt('hedge')} grmov žive meje in ${cnt('herb')} gredic začimbnic.`;}buildTerr();
+function buildTerr(){document.getElementById('terr').textContent=`Parceli 856/1 in 856/2 skupaj: dolg pas (≈150 m), zgoraj širši na pobočju z jugovzhodno lego. Višinska razlika ${Math.round(ST.zmax-ST.zmin)} m, povprečni naklon ${ST.slope} %, proti vrhu strmeje (do ~43 %). Zasajenih: ${cnt('canopy')} visokih dreves, ${cnt('low')} nizkih dreves in dušikovcev, ${cnt('shrub')} grmovnic, ${cnt('hedge')} grmov žive meje in ${cnt('herb')} gredic začimbnic.`+(BLD.some(b=>b.on)?` Na parceli stoji objekt (kataster stavb GURS); okoli njega je pas 5 m brez sajenja.`:'');}buildTerr();
 const COL={canopy:'#3f8a47',low:'#79ab46',nfix:'#9fb3a3',shrub:'#b9c95a',hedge:'#8c8f3e',comfrey:'#1f4f2a',daff:'#f2c94c',swale:'#8a5a2b',border:'#e4572e'};
-const LEG=[['Visoko drevo (jablana, hruška, češnja)',COL.canopy],['Nizko drevo (češplja, kutina, breskev …)',COL.low],['Dušikovec (sibirska akacija, goumi)',COL.nfix],['Grmovnica (ribez, kosmulja, aronija …)',COL.shrub],['Živa meja',COL.hedge],['Gabez (gilda)',COL.comfrey],['Narcise in česen na kapnem robu',COL.daff],['Jarek z nasipom po plastnici',COL.swale],['Meja parcele',COL.border]];
+const LEG=[['Visoko drevo (jablana, hruška, češnja)',COL.canopy],['Nizko drevo (češplja, kutina, breskev …)',COL.low],['Dušikovec (sibirska akacija, goumi)',COL.nfix],['Grmovnica (ribez, kosmulja, aronija …)',COL.shrub],['Živa meja',COL.hedge],['Gabez (gilda)',COL.comfrey],['Narcise in česen na kapnem robu',COL.daff],['Jarek z nasipom po plastnici',COL.swale],['Meja parcele',COL.border],['Objekt (kataster stavb) in 5 m pas brez sajenja','#e0662a']];
 const GRP=[['Visoka drevesa','canopy'],['Nizka drevesa in dušikovci','low'],['Grmovnice','shrub'],['Začimbnice','herb'],['Živa meja','hedge']];
 const ZN=z=>z<362?'spodaj':(z<375?'sredina':'zgoraj');
 const hidden=new Set();const esc=t=>t.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
@@ -143,8 +146,8 @@ for(let j=0;j<G.ny;j++)for(let i=0;i<G.nx;i++){const x=gx(i),z=gz(j),y=H[j*G.nx+
 for(let j=0;j<G.ny-1;j++)for(let i=0;i<G.nx-1;i++){const a=j*G.nx+i,b=a+1,c=a+G.nx,d=c+1;idx.push(a,b,c,b,d,c)}
 g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();return g}
 const terrain=new THREE.Mesh(terrainGeom(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.95}));terrain.receiveShadow=true;scene.add(terrain);
-function recolor(){const col=terrain.geometry.attributes.color;const cIn=new THREE.Color('#8fae5c'),cOut=new THREE.Color('#b7c49a'),cMul=new THREE.Color('#7d8a4c'),cMeadow=new THREE.Color('#c3cf92');let n=0;
-for(let j=0;j<G.ny;j++)for(let i=0;i<G.nx;i++){const x=gx(i),z=gz(j);let c;if(!inside(x,z))c=cOut;else if(inZone(x,z))c=cIn.clone().lerp(cMul,((i*7+j*13)%10)/30);else c=cMeadow;col.setXYZ(n++,c.r,c.g,c.b)}col.needsUpdate=true}
+function recolor(){const col=terrain.geometry.attributes.color;const cIn=new THREE.Color('#8fae5c'),cOut=new THREE.Color('#b7c49a'),cMul=new THREE.Color('#7d8a4c'),cMeadow=new THREE.Color('#c3cf92'),cBand=new THREE.Color('#d6c7a1');let n=0;
+for(let j=0;j<G.ny;j++)for(let i=0;i<G.nx;i++){const x=gx(i),z=gz(j);let c;if(!inside(x,z))c=cOut;else if(blocked(x,z))c=cBand;else if(inZone(x,z))c=cIn.clone().lerp(cMul,((i*7+j*13)%10)/30);else c=cMeadow;col.setXYZ(n++,c.r,c.g,c.b)}col.needsUpdate=true}
 // base skirt
 // ---- parcel border
 const bp=[];for(let k=0;k<R.length-1;k++){const[x1,z1]=R[k],[x2,z2]=R[k+1];const n=Math.max(1,Math.ceil(Math.hypot(x2-x1,z2-z1)/1));for(let s=0;s<=n;s++){const x=x1+(x2-x1)*s/n,z=z1+(z2-z1)*s/n;bp.push(new THREE.Vector3(x,hAt(x,z)+0.15,z))}}
@@ -209,7 +212,7 @@ const CANL={A:['Jablana bobovec','Jablana kanadka','Jablana bobovec','Jablana ka
 const LOWL={A:['Češplja (domača)','Sibirska akacija (dušikovec)','Kutina','Goumi (dušikovec)','Češplja (domača)'],B:['Vinogradniška breskev','Sibirska akacija (dušikovec)','Sliva renkloda','Mušmula','Goumi (dušikovec)','Kovačnik (Amelanchier)','Vinogradniška breskev','Mušmula'],C:['Češplja (domača)','Goumi (dušikovec)','Kovačnik (Amelanchier)','Kutina','Češplja (domača)','Kovačnik (Amelanchier)']};
 const SHADEL=['Črni ribez','Kosmulja','Rdeči ribez','Josta'],SUNL=['Aronija','Malina'],HEDGEL=['Leska','Dren','Šipek','Črni bezeg','Rakitovec'];
 const DRYL=['Sivka','Žajbelj','Timijan','Origano','Šetraj','Rožmarin'],MOISTL=['Drobnjak','Melisa','Peteršilj','Luštrek','Koper','Meta (v koritu)'];
-function plan(seed){const PR=R.slice(0,-1);const act=(x,z)=>inside(x,z)&&inZone(x,z);const ed=(x,z)=>{const Z=ZONES.find(P=>inPoly(P,x,z));return Math.min(edgeD(PR,x,z),Z?edgeD(Z,x,z)+1.5:1e9)};
+function plan(seed){const PR=R.slice(0,-1);const act=(x,z)=>inside(x,z)&&inZone(x,z)&&!blocked(x,z);const ed=(x,z)=>{const Z=ZONES.find(P=>inPoly(P,x,z));return Math.min(edgeD(PR,x,z),Z?edgeD(Z,x,z)+1.5:1e9)};
 const P0=PR;let cx=0,cz=0;P0.forEach(q=>{cx+=q[0];cz+=q[1]});cx/=P0.length;cz/=P0.length;
 const r=rng(seed);const uo=seed?r()*10.5:0,vo=seed?r()*10.5:0;const W=(u,v)=>[cx+u*CT[0]+v*DN[0],cz+u*CT[1]+v*DN[1]];const far=(x,z,Ls,d)=>Ls.every(o=>Math.hypot(x-o.x,z-o.z)>=d);
 const C=[],Lw=[],S=[];
@@ -264,7 +267,14 @@ const lb=document.getElementById('lblBtn');lb.addEventListener('click',()=>{show
 const yr=document.getElementById('year'),yv=document.getElementById('yearV');yr.addEventListener('input',()=>{YEAR=+yr.value;yv.textContent=YEAR;placePlants();placeLabels()});
 const hr=document.getElementById('hour'),hv=document.getElementById('hourV');const fmt=h=>`${Math.floor(h)}:${String(Math.round((h%1)*60)).padStart(2,'0')}`;hr.addEventListener('input',()=>{hv.textContent=fmt(+hr.value);setSun(+hr.value)});setSun(15);
 // ---- zone drawing
-const zoneVis=new THREE.Group();scene.add(zoneVis);const zDraw=document.getElementById('zDraw'),zUndo=document.getElementById('zUndo'),zDone=document.getElementById('zDone'),zClear=document.getElementById('zClear'),zst=document.getElementById('zst'),zhint=document.getElementById('zhint');
+const zoneVis=new THREE.Group();scene.add(zoneVis);
+// ---- objekti in 5 m pas
+const bldG=new THREE.Group();scene.add(bldG);{const wall=new THREE.MeshStandardMaterial({color:'#b98a5a',roughness:.9}),roof=new THREE.MeshStandardMaterial({color:'#6b4a3a',roughness:.8});
+for(const b of BLD){const sh=new THREE.Shape(b.ring.map(([x,z])=>new THREE.Vector2(x,-z)));let y0=1e9;for(const[x,z]of b.ring)y0=Math.min(y0,hAt(x,z));
+const g=new THREE.ExtrudeGeometry(sh,{depth:b.h,bevelEnabled:false});g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,[roof,wall]);m.position.y=y0-0.3;m.castShadow=m.receiveShadow=true;bldG.add(m);
+const loop=[...b.band,b.band[0]],pts=[];for(let k=0;k<loop.length-1;k++){const[x1,z1]=loop[k],[x2,z2]=loop[k+1];const n=Math.max(1,Math.ceil(Math.hypot(x2-x1,z2-z1)));for(let t=0;t<=n;t++){const x=x1+(x2-x1)*t/n,z=z1+(z2-z1)*t/n;pts.push(new THREE.Vector3(x,hAt(x,z)+0.25,z))}}
+const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:'#e0662a',dashSize:.8,gapSize:.5}));l.computeLineDistances();bldG.add(l);
+if(b.on){let cx=0,cz=0;b.ring.forEach(([x,z])=>{cx+=x;cz+=z});cx/=b.ring.length;cz/=b.ring.length;const sp=mkLabel('Objekt št. '+b.st+(b.t?' · '+b.t:'')+' · pas 5 m');sp.position.set(cx,y0+b.h+1.6,cz);bldG.add(sp)}}}const zDraw=document.getElementById('zDraw'),zUndo=document.getElementById('zUndo'),zDone=document.getElementById('zDone'),zClear=document.getElementById('zClear'),zst=document.getElementById('zst'),zhint=document.getElementById('zhint');
 const vGeo=new THREE.SphereGeometry(0.7,12,8),vMat=new THREE.MeshBasicMaterial({color:'#ffcc33',depthTest:false});
 function zoneLine(P,closed,color){const loop=closed?[...P,P[0]]:P;const pts=[];for(let k=0;k<loop.length-1;k++){const[x1,z1]=loop[k],[x2,z2]=loop[k+1];const n=Math.max(1,Math.ceil(Math.hypot(x2-x1,z2-z1)));for(let t=0;t<=n;t++){const x=x1+(x2-x1)*t/n,z=z1+(z2-z1)*t/n;pts.push(new THREE.Vector3(x,hAt(x,z)+0.35,z))}}
 if(pts.length>1){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color,depthTest:false}));l.renderOrder=20;zoneVis.add(l)}}
