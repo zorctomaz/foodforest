@@ -1,6 +1,6 @@
 # Gozdni sadovnjak
 
-Spletna stran: https://gozdnisadovnjak.fotra.net (`index.html`, 3D model v `model.html`).
+Spletna stran: https://foodforest.fotra.net (`index.html`, 3D model v `model.html`).
 
 Zasnova gozdnega sadovnjaka (gozdnega vrta) na dejanski parceli, prikazana v interaktivnem 3D modelu.
 
