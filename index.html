@@ -38,11 +38,18 @@
   a{ color:var(--yellow); }
   a:focus-visible, button:focus-visible{ outline:2px solid var(--yellow); outline-offset:2px; }
 
-  .titlebar{ text-align:center; border-bottom:2px solid var(--cyan-dim); padding:0 clamp(1rem,4vw,2.2rem) .9rem; margin:0 calc(-1 * clamp(1rem,4vw,2.2rem)) 1.2rem; }
-  .back{ display:inline-block; color:var(--cyan); text-decoration:none; font-size:1.2rem; margin-bottom:.4rem; }
-  .back:hover{ color:var(--yellow); }
-  h1{ margin:0; font-weight:400; color:var(--yellow); font-size:clamp(2.2rem,8vw,3.6rem); letter-spacing:.08em; line-height:1; text-shadow:3px 3px 0 var(--black); }
-  .lead{ margin:.5rem 0 0; color:var(--cyan); font-size:clamp(1.2rem,4vw,1.5rem); }
+  .titlebar{ text-align:center; border-bottom:2px solid var(--cyan-dim); padding:0 clamp(1rem,4vw,2.2rem) 18px; margin:0 calc(-1 * clamp(1rem,4vw,2.2rem)) 1.4rem; }
+  .ascii-title{ font-size:clamp(2.2rem,9vw,3.2rem); line-height:1; letter-spacing:.12em; color:var(--yellow); text-shadow:0 0 6px rgba(255,255,85,0.5); margin:0 0 .35rem; }
+  .sub{ font-size:clamp(1rem,3vw,1.2rem); color:var(--cyan); letter-spacing:.08em; margin:0; }
+  .titlebar-controls{ display:flex; align-items:center; justify-content:center; gap:4px; margin-top:.9rem; }
+  .icon-links{ display:inline-flex; align-items:center; gap:14px; }
+  .icon-links a{ display:inline-flex; color:var(--cyan); text-decoration:none; transition:color .15s ease, transform .15s ease; }
+  .icon-links a svg{ width:22px; height:22px; flex:none; }
+  .icon-links a:hover, .icon-links a:focus-visible{ color:var(--yellow); transform:translateY(-1px); }
+  .lang-toggle{ display:inline-flex; }
+  .lang-btn{ font-family:'VT323', monospace; background:var(--dos-blue); color:var(--cyan); border:none; padding:.2rem .6rem; font-size:clamp(.95rem,3vw,1.15rem); line-height:1; letter-spacing:.05em; cursor:pointer; }
+  .lang-btn.active{ display:none; }
+  .lang-btn:hover:not(.active), .lang-btn:focus-visible{ color:var(--yellow); outline:none; }
 
   h2{ font-weight:400; font-size:clamp(1.4rem,4.5vw,1.7rem); color:var(--black); background:var(--cyan); display:inline-block; padding:0 .5rem; margin:1.6rem 0 .7rem; }
   p, li{ font-size:clamp(1.15rem,3.6vw,1.35rem); line-height:1.3; margin:0 0 .5rem; }
@@ -77,50 +84,77 @@
 <div class="screen">
 
   <header class="titlebar">
-    <a class="back" href="https://fotra.net">&lt;&lt; FOTRA</a>
-    <h1>GOZDNI SADOVNJAK</h1>
-    <p class="lead">Iz številke parcele do 3D zasnove sadovnjaka, ki raste kot gozd.</p>
+    <p class="ascii-title" data-sl="GOZDNI SADOVNJAK" data-en="FOREST ORCHARD">GOZDNI SADOVNJAK</p>
+    <p class="sub" data-sl="IZ ŠTEVILKE PARCELE DO 3D ZASNOVE" data-en="FROM A PARCEL NUMBER TO A 3D DESIGN">IZ ŠTEVILKE PARCELE DO 3D ZASNOVE</p>
+    <div class="titlebar-controls">
+      <div class="icon-links">
+        <a href="https://fotra.net/" class="home-btn" aria-label="fotra.net" title="fotra.net"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v9a1 1 0 0 0 1 1h4v-5h4v5h4a1 1 0 0 0 1-1v-9"/></svg></a>
+        <a href="mailto:info@fotra.net" class="email-btn" aria-label="info@fotra.net" title="info@fotra.net"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language / Jezik">
+        <button type="button" class="lang-btn active" data-lang="sl">SI</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
   </header>
 <div class="wrap">
 
-  <p>Pošljete katastrsko občino in številko parcele. Iz uradnih podatkov in LiDAR posnetka pripravim zasnovo gozdnega sadovnjaka na dejanskem terenu, ki si jo ogledate v 3D, na računalniku ali telefonu.</p>
+  <p data-sl="Pošljete katastrsko občino in številko parcele. Iz uradnih podatkov in LiDAR posnetka pripravim zasnovo gozdnega sadovnjaka na dejanskem terenu, ki si jo ogledate v 3D, na računalniku ali telefonu." data-en="Send the cadastral municipality and parcel number. From official data and a LiDAR survey I prepare a forest orchard design on the real terrain, which you can explore in 3D on a computer or phone.">Pošljete katastrsko občino in številko parcele. Iz uradnih podatkov in LiDAR posnetka pripravim zasnovo gozdnega sadovnjaka na dejanskem terenu, ki si jo ogledate v 3D, na računalniku ali telefonu.</p>
 
-  <h2>KAJ DOBITE</h2>
+  <h2 data-sl="KAJ DOBITE" data-en="WHAT YOU GET">KAJ DOBITE</h2>
   <ol class="steps">
-    <li><span><b>Mejo parcele</b> iz uradnih podatkov GURS.</span></li>
-    <li><span><b>Teren iz LiDAR posnetka</b> (ARSO, 1 m): površino, naklon, lego, višine in posledice za zasaditev, na primer kje grozi pozeba in kje je najtopleje.</span></li>
-    <li><span><b>Zasnovo gozdnega vrta po slojih</b>: visoka in nizka drevesa po plastnicah, dušikovci, grmovnice, gilde okoli dreves, jarki z nasipi, začimbnice in živa meja. Sorte so izbrane po višinskih pasovih.</span></li>
-    <li><span><b>Interaktivni 3D model</b>: sami označite eno ali več območij in zasaditev se razporedi na novo, pogledate rast od 1. do 20. leta in senco po urah, vklopite posamezne vrste, kliknete rastlino in preberete, zakaj stoji tam.</span></li>
-    <li><span><b>Seznam sadik z informativno ceno</b>, ki jo lahko sami popravite in kopirate za drevesnico.</span></li>
+    <li><span data-sl="&lt;b&gt;Mejo parcele&lt;/b&gt; iz uradnih podatkov GURS." data-en="&lt;b&gt;Parcel boundary&lt;/b&gt; from official GURS data."><b>Mejo parcele</b> iz uradnih podatkov GURS.</span></li>
+    <li><span data-sl="&lt;b&gt;Teren iz LiDAR posnetka&lt;/b&gt; (ARSO, 1 m): površino, naklon, lego, višine in posledice za zasaditev, na primer kje grozi pozeba in kje je najtopleje." data-en="&lt;b&gt;Terrain from a LiDAR survey&lt;/b&gt; (ARSO, 1 m): area, slope, aspect, elevations and what they mean for planting, such as where frost is a risk and where it is warmest."><b>Teren iz LiDAR posnetka</b> (ARSO, 1 m): površino, naklon, lego, višine in posledice za zasaditev, na primer kje grozi pozeba in kje je najtopleje.</span></li>
+    <li><span data-sl="&lt;b&gt;Zasnovo gozdnega vrta po slojih&lt;/b&gt;: visoka in nizka drevesa po plastnicah, dušikovci, grmovnice, gilde okoli dreves, jarki z nasipi, začimbnice in živa meja. Sorte so izbrane po višinskih pasovih." data-en="&lt;b&gt;A layered forest garden design&lt;/b&gt;: tall and low trees along the contours, nitrogen fixers, shrubs, guilds around the trees, swales with berms, herbs and a hedgerow. Varieties are chosen by elevation band."><b>Zasnovo gozdnega vrta po slojih</b>: visoka in nizka drevesa po plastnicah, dušikovci, grmovnice, gilde okoli dreves, jarki z nasipi, začimbnice in živa meja. Sorte so izbrane po višinskih pasovih.</span></li>
+    <li><span data-sl="&lt;b&gt;Interaktivni 3D model&lt;/b&gt;: sami označite eno ali več območij in zasaditev se razporedi na novo, pogledate rast od 1. do 20. leta in senco po urah, vklopite posamezne vrste, kliknete rastlino in preberete, zakaj stoji tam." data-en="&lt;b&gt;An interactive 3D model&lt;/b&gt;: mark one or more areas and the planting is laid out again, watch growth from year 1 to 20 and the shade by hour, switch individual species on and off, click a plant to read why it stands there."><b>Interaktivni 3D model</b>: sami označite eno ali več območij in zasaditev se razporedi na novo, pogledate rast od 1. do 20. leta in senco po urah, vklopite posamezne vrste, kliknete rastlino in preberete, zakaj stoji tam.</span></li>
+    <li><span data-sl="&lt;b&gt;Seznam sadik z informativno ceno&lt;/b&gt;, ki jo lahko sami popravite in kopirate za drevesnico." data-en="&lt;b&gt;A plant list with an indicative price&lt;/b&gt; that you can adjust and copy for the nursery."><b>Seznam sadik z informativno ceno</b>, ki jo lahko sami popravite in kopirate za drevesnico.</span></li>
   </ol>
 
-  <h2>CENIK</h2>
+  <h2 data-sl="CENIK" data-en="PRICES">CENIK</h2>
   <table class="price">
-    <tr class="main"><td>3D model terena in zasnova gozdnega sadovnjaka<span class="sub">meja parcele, LiDAR teren, naklon, lega, izohipse, zasaditev po slojih, označevanje območij, seznam in cena sadik</span></td><td>200 €</td></tr>
-    <tr><td>Vsaka dodatna sosednja parcela</td><td>40 €</td></tr>
-    <tr><td>Prilagoditve po meri<span class="sub">vaše sorte in rastline, dodatni pogledi, popravki</span></td><td>30 €/uro</td></tr>
-    <tr><td>Uvodni posvet (30 min, na daljavo)</td><td>brezplačno</td></tr>
+    <tr class="main"><td data-sl="3D model terena in zasnova gozdnega sadovnjaka&lt;span class=&quot;sub&quot;&gt;meja parcele, LiDAR teren, naklon, lega, izohipse, zasaditev po slojih, označevanje območij, seznam in cena sadik&lt;/span&gt;" data-en="3D terrain model and forest orchard design&lt;span class=&quot;sub&quot;&gt;parcel boundary, LiDAR terrain, slope, aspect, contours, layered planting, area marking, plant list and price&lt;/span&gt;">3D model terena in zasnova gozdnega sadovnjaka<span class="sub">meja parcele, LiDAR teren, naklon, lega, izohipse, zasaditev po slojih, označevanje območij, seznam in cena sadik</span></td><td>200 €</td></tr>
+    <tr><td data-sl="Vsaka dodatna sosednja parcela" data-en="Each additional neighbouring parcel">Vsaka dodatna sosednja parcela</td><td>40 €</td></tr>
+    <tr><td data-sl="Prilagoditve po meri&lt;span class=&quot;sub&quot;&gt;vaše sorte in rastline, dodatni pogledi, popravki&lt;/span&gt;" data-en="Custom adjustments&lt;span class=&quot;sub&quot;&gt;your varieties and plants, extra views, changes&lt;/span&gt;">Prilagoditve po meri<span class="sub">vaše sorte in rastline, dodatni pogledi, popravki</span></td><td data-sl="30 €/uro" data-en="€30/hour">30 €/uro</td></tr>
+    <tr><td data-sl="Uvodni posvet (30 min, na daljavo)" data-en="Introductory consultation (30 min, remote)">Uvodni posvet (30 min, na daljavo)</td><td data-sl="brezplačno" data-en="free">brezplačno</td></tr>
   </table>
-  <p class="dim">Cene so končne, DDV ni obračunan.</p>
+  <p class="dim" data-sl="Cene so končne, DDV ni obračunan." data-en="Prices are final, VAT is not charged.">Cene so končne, DDV ni obračunan.</p>
 
-  <div class="demo">Orodje je v delovni verziji (demo). Spodnji primer prikazuje, kaj je mogoče.</div>
+  <div class="demo" data-sl="Orodje je v delovni verziji (demo). Spodnji primer prikazuje, kaj je mogoče." data-en="The tool is a working version (demo). The example below shows what is possible.">Orodje je v delovni verziji (demo). Spodnji primer prikazuje, kaj je mogoče.</div>
 
-  <h2>PRIMER: k. o. 1432 Korita, parceli 856/1 in 856/2</h2>
-  <p class="dim">3.956 m², 354–402 m n. m., naklon 33 %, jugovzhodna lega.</p>
+  <h2 data-sl="PRIMER: k. o. 1432 Korita, parceli 856/1 in 856/2" data-en="EXAMPLE: cadastral municipality 1432 Korita, parcels 856/1 and 856/2">PRIMER: k. o. 1432 Korita, parceli 856/1 in 856/2</h2>
+  <p class="dim" data-sl="3.956 m², 354–402 m n. m., naklon 33 %, jugovzhodna lega." data-en="3,956 m², 354–402 m above sea level, 33% slope, south-east facing.">3.956 m², 354–402 m n. m., naklon 33 %, jugovzhodna lega.</p>
   <div class="frame">
-    <iframe src="model.html" title="3D model gozdnega sadovnjaka" loading="lazy" allow="clipboard-write"></iframe>
+    <iframe src="model.html" title="3D model gozdnega sadovnjaka / forest orchard 3D model" loading="lazy" allow="clipboard-write"></iframe>
   </div>
   <div class="framebar">
-    <span class="dim">Vrti z miško ali prstom. »Seznam in cena« je v spodnji vrstici modela.</span>
-    <a class="btn" href="model.html">ODPRI CEL ZASLON</a>
+    <span class="dim" data-sl="Vrti z miško ali prstom. »Seznam in cena« je v spodnji vrstici modela." data-en="Rotate with the mouse or a finger. The plant list and price are in the model’s bottom bar.">Vrti z miško ali prstom. »Seznam in cena« je v spodnji vrstici modela.</span>
+    <a class="btn" href="model.html" data-sl="ODPRI CEL ZASLON" data-en="OPEN FULL SCREEN">ODPRI CEL ZASLON</a>
   </div>
 
   <div class="contact">
-    <p>Za ponudbo pošljite k. o. in številko parcele.</p>
+    <p data-sl="Za ponudbo pošljite k. o. in številko parcele." data-en="For an offer, send the cadastral municipality and parcel number.">Za ponudbo pošljite k. o. in številko parcele.</p>
     <p><a href="mailto:info@fotra.net">info@fotra.net</a><span class="sep">·</span><a href="tel:+38631427078">031 427 078</a><span class="sep">·</span><a href="https://fotra.net">fotra.net</a></p>
     <p class="dim">Tomaž Zorc</p>
   </div>
 
 </div></div>
+<script>
+{
+  // Same language handling as the other fotra.net subpages: ?lang= wins, then the stored choice.
+  var lang='sl';
+  try{ var st=localStorage.getItem('fotraLang'); if(st==='en'||st==='sl') lang=st; var u=new URLSearchParams(location.search).get('lang'); if(u==='en'||u==='sl') lang=u; }catch(e){}
+  var home=document.querySelector('.home-btn');
+  function setLang(l){
+    lang=l; document.documentElement.lang=l;
+    document.querySelectorAll('[data-sl][data-en]').forEach(function(el){ el.innerHTML = l==='en' ? el.getAttribute('data-en') : el.getAttribute('data-sl'); });
+    document.querySelectorAll('.lang-btn').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-lang')===l); });
+    if(home) home.href='https://fotra.net/?lang='+l;
+    document.title = l==='en' ? 'FOTRA :: FOREST ORCHARD' : 'FOTRA :: GOZDNI SADOVNJAK';
+    try{ localStorage.setItem('fotraLang', l); var url=new URL(location.href); url.searchParams.set('lang', l); history.replaceState(history.state,'',url); }catch(e){}
+  }
+  document.querySelectorAll('.lang-btn').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-lang')); }); });
+  setLang(lang);
+}
+</script>
 </body>
 </html>
