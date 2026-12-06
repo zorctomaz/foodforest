@@ -268,13 +268,46 @@ const yr=document.getElementById('year'),yv=document.getElementById('yearV');yr.
 const hr=document.getElementById('hour'),hv=document.getElementById('hourV');const fmt=h=>`${Math.floor(h)}:${String(Math.round((h%1)*60)).padStart(2,'0')}`;hr.addEventListener('input',()=>{hv.textContent=fmt(+hr.value);setSun(+hr.value)});setSun(15);
 // ---- zone drawing
 const zoneVis=new THREE.Group();scene.add(zoneVis);
-// ---- objekti in 5 m pas
-const bldG=new THREE.Group();scene.add(bldG);{const wall=new THREE.MeshStandardMaterial({color:'#b98a5a',roughness:.9}),roof=new THREE.MeshStandardMaterial({color:'#6b4a3a',roughness:.8});
-for(const b of BLD){const sh=new THREE.Shape(b.ring.map(([x,z])=>new THREE.Vector2(x,-z)));let y0=1e9;for(const[x,z]of b.ring)y0=Math.min(y0,hAt(x,z));
-const g=new THREE.ExtrudeGeometry(sh,{depth:b.h,bevelEnabled:false});g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,[roof,wall]);m.position.y=y0-0.3;m.castShadow=m.receiveShadow=true;bldG.add(m);
-const loop=[...b.band,b.band[0]],pts=[];for(let k=0;k<loop.length-1;k++){const[x1,z1]=loop[k],[x2,z2]=loop[k+1];const n=Math.max(1,Math.ceil(Math.hypot(x2-x1,z2-z1)));for(let t=0;t<=n;t++){const x=x1+(x2-x1)*t/n,z=z1+(z2-z1)*t/n;pts.push(new THREE.Vector3(x,hAt(x,z)+0.25,z))}}
-const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:'#e0662a',dashSize:.8,gapSize:.5}));l.computeLineDistances();bldG.add(l);
-if(b.on){let cx=0,cz=0;b.ring.forEach(([x,z])=>{cx+=x;cz+=z});cx/=b.ring.length;cz/=b.ring.length;const sp=mkLabel('Objekt št. '+b.st+(b.t?' · '+b.t:'')+' · pas 5 m');sp.position.set(cx,y0+b.h+1.6,cz);bldG.add(sp)}}}const zDraw=document.getElementById('zDraw'),zUndo=document.getElementById('zUndo'),zDone=document.getElementById('zDone'),zClear=document.getElementById('zClear'),zst=document.getElementById('zst'),zhint=document.getElementById('zhint');
+// ---- objekti iz katastra stavb (GURS): tloris, višina slemena H2, etaže; dvokapnica vzdolž daljše stranice
+function canvasTex(draw,w=256,h=256,rep=[1,1]){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...rep);t.colorSpace=THREE.SRGBColorSpace;return t}
+const TX={
+ wood:canvasTex((g,w,h)=>{g.fillStyle='#9a6b43';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=16){g.fillStyle=`hsl(28,${35+(x*7)%15}%,${33+(x*13)%9}%)`;g.fillRect(x,0,15,h);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x+15,0,1,h)}}),
+ plaster:canvasTex((g,w,h)=>{g.fillStyle='#ece6d8';g.fillRect(0,0,w,h);for(let k=0;k<900;k++){g.fillStyle=`rgba(0,0,0,${Math.random()*.05})`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}}),
+ tile:canvasTex((g,w,h)=>{g.fillStyle='#8e3b26';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=16)for(let x=-((y/16)%2)*8;x<w;x+=16){g.fillStyle=`hsl(12,${50+((x+y)*3)%15}%,${30+((x*7+y)%10)}%)`;g.beginPath();g.moveTo(x,y);g.lineTo(x+15,y);g.lineTo(x+15,y+10);g.arc(x+7.5,y+10,7.5,0,Math.PI);g.closePath();g.fill()}})};
+const bldG=new THREE.Group();scene.add(bldG);
+{const glass=new THREE.MeshStandardMaterial({color:'#2b3a44',roughness:.2,metalness:.3}),doorM=new THREE.MeshStandardMaterial({color:'#5a3a22',roughness:.8}),frame=new THREE.MeshStandardMaterial({color:'#f4f1ea'});
+for(const b of BLD){const wood=b.mat==='les';
+ const wallM=new THREE.MeshStandardMaterial({map:(wood?TX.wood:TX.plaster).clone(),roughness:.9});wallM.map.needsUpdate=true;wallM.map.repeat.set(wood?.25:.15,wood?.25:.15);
+ const roofM=new THREE.MeshStandardMaterial({map:TX.tile.clone(),roughness:.8,side:THREE.DoubleSide});roofM.map.needsUpdate=true;roofM.map.repeat.set(b.L/2.2,1.6);
+ // teren pod tlorisom (LiDAR DMR): najnižja in najvišja točka
+ let lo=1e9,hi=-1e9;for(const[x,z]of b.ring){const y=hAt(x,z);lo=Math.min(lo,y);hi=Math.max(hi,y)}{const y=hAt(b.cx,b.cz);lo=Math.min(lo,y);hi=Math.max(hi,y)}
+ const ridge=b.H2!=null?Math.max(b.H2-G.hb,hi+3):hi+(b.et>1?6.5:3.6);       // sleme (m nad bazo scene)
+ const half=b.W/2,ov=.5,pitch=b.H2!=null?null:38*Math.PI/180;
+ let rise=Math.min(half*Math.tan(40*Math.PI/180),(ridge-hi)*0.5);let eave=ridge-rise;if(eave<hi+2.2){eave=hi+2.2;rise=Math.max(.6,ridge-eave)}
+ // stene po dejanskem tlorisu, od najnižje točke terena do kapi
+ const sh=new THREE.Shape(b.ring.map(([x,z])=>new THREE.Vector2(x,-z)));const wg=new THREE.ExtrudeGeometry(sh,{depth:eave-lo+0.4,bevelEnabled:false});wg.rotateX(-Math.PI/2);
+ // UV po obodu za teksturo sten
+ {const pos=wg.attributes.position,uv=wg.attributes.uv;for(let k=0;k<pos.count;k++){const x=pos.getX(k),y=pos.getY(k),z=pos.getZ(k);uv.setXY(k,(x+z)*1.0,y*1.0)}uv.needsUpdate=true}
+ const walls=new THREE.Mesh(wg,wallM);walls.position.y=lo-0.4;walls.castShadow=walls.receiveShadow=true;bldG.add(walls);
+ // streha v lokalnem sistemu (os x vzdolž slemena)
+ const R0=new THREE.Group();R0.position.set(b.cx,eave,b.cz);R0.rotation.y=b.ang;bldG.add(R0);
+ const tri=new THREE.Shape([new THREE.Vector2(-half,0),new THREE.Vector2(half,0),new THREE.Vector2(0,rise)]);const gg=new THREE.ExtrudeGeometry(tri,{depth:b.L,bevelEnabled:false});gg.translate(0,0,-b.L/2);gg.rotateY(Math.PI/2);
+ const gable=new THREE.Mesh(gg,wallM);gable.castShadow=true;R0.add(gable);
+ const slope=Math.hypot(half+ov,rise*(half+ov)/half),a=Math.atan2(rise,half);
+ for(const sgn of[1,-1]){const pl=new THREE.Mesh(new THREE.BoxGeometry(b.L+2*ov,.14,slope),roofM);pl.position.set(0,rise-((half+ov)/2)*Math.tan(a)+0.08,sgn*(half+ov)/2);pl.rotation.x=sgn*a;pl.castShadow=pl.receiveShadow=true;R0.add(pl)}
+ // okna in vrata na daljših stenah (stavbe s pravokotnim tlorisom)
+ const F=new THREE.Group();F.position.set(b.cx,0,b.cz);F.rotation.y=b.ang;bldG.add(F);
+ const floors=Math.max(1,Math.floor((eave-hi)/2.7));
+ for(const sgn of[1,-1]){const n=Math.max(1,Math.floor(b.L/3));for(let w=0;w<n;w++){const lx=-b.L/2+(w+.5)*b.L/n;
+   const gx=b.cx+Math.cos(b.ang)*lx+Math.sin(b.ang)*sgn*half,gz=b.cz-Math.sin(b.ang)*lx+Math.cos(b.ang)*sgn*half;const ground=hAt(gx,gz);
+   for(let f=0;f<floors;f++){const isDoor=sgn===1&&w===Math.floor(n/2)&&f===0;const hgt=isDoor?2.1:1.2,wid=isDoor?1:1.1;const base=isDoor?ground+0.05:ground+0.9+f*2.7;if(base+hgt>eave-0.15||base<lo-0.3)continue;
+     const m=new THREE.Mesh(new THREE.BoxGeometry(wid+.12,hgt+.12,.06),frame);m.position.set(lx,base+hgt/2,sgn*(half+.03));F.add(m);
+     const m2=new THREE.Mesh(new THREE.BoxGeometry(wid,hgt,.08),isDoor?doorM:glass);m2.position.set(lx,base+hgt/2,sgn*(half+.05));F.add(m2)}}}
+ b.top=ridge;
+ // 5 m varovalni pas
+ const loop=[...b.band,b.band[0]],pts=[];for(let k=0;k<loop.length-1;k++){const[x1,z1]=loop[k],[x2,z2]=loop[k+1];const n=Math.max(1,Math.ceil(Math.hypot(x2-x1,z2-z1)));for(let t=0;t<=n;t++){const x=x1+(x2-x1)*t/n,z=z1+(z2-z1)*t/n;pts.push(new THREE.Vector3(x,hAt(x,z)+0.25,z))}}
+ const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:'#e0662a',dashSize:.8,gapSize:.5}));l.computeLineDistances();bldG.add(l);
+ if(b.on){const sp=mkLabel('Objekt št. '+b.st+' · '+b.t+' · pas 5 m');sp.position.set(b.cx,ridge+1.6,b.cz);bldG.add(sp)}}}const zDraw=document.getElementById('zDraw'),zUndo=document.getElementById('zUndo'),zDone=document.getElementById('zDone'),zClear=document.getElementById('zClear'),zst=document.getElementById('zst'),zhint=document.getElementById('zhint');
 const vGeo=new THREE.SphereGeometry(0.7,12,8),vMat=new THREE.MeshBasicMaterial({color:'#ffcc33',depthTest:false});
 function zoneLine(P,closed,color){const loop=closed?[...P,P[0]]:P;const pts=[];for(let k=0;k<loop.length-1;k++){const[x1,z1]=loop[k],[x2,z2]=loop[k+1];const n=Math.max(1,Math.ceil(Math.hypot(x2-x1,z2-z1)));for(let t=0;t<=n;t++){const x=x1+(x2-x1)*t/n,z=z1+(z2-z1)*t/n;pts.push(new THREE.Vector3(x,hAt(x,z)+0.35,z))}}
 if(pts.length>1){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color,depthTest:false}));l.renderOrder=20;zoneVis.add(l)}}
