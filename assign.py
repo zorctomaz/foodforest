@@ -94,7 +94,9 @@ out['trees']+=herbs
 print('herbs',len(herbs),Counter(h['sp'] for h in herbs))
 out['ring']=[[round(e-cx,2),round(-(n-cy),2)] for e,n in P]
 out['grid']={'s':s,'nx':nx,'ny':ny,'x0':round(E0+1-cx,2),'z0':round(-(N0+1-cy),2),'d':2,'base':340,'hb':hb}
-out['stats']={'area':2858,'zmin':354.2,'zmax':402.1,'slope':34,'deg':19,'az':146}
+out['stats']={'area':3956,'zmin':354.2,'zmax':402.1,'slope':33,'deg':18,'az':149}
+PP=json.load(open('parcel.json'))['parcels']
+out['parcels']={k:[[round(e-cx,2),round(-(n-cy),2)] for e,n in v] for k,v in PP.items()}
 from collections import Counter
 print(Counter(t['k'] for t in out['trees']))
 print(Counter(t['sp'] for t in out['trees']))

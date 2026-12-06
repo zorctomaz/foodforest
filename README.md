@@ -2,7 +2,7 @@
 
 Zasnova gozdnega sadovnjaka (gozdnega vrta) na dejanski parceli, prikazana v interaktivnem 3D modelu.
 
-Primer: parcela 856/1, k. o. 1432 Korita (2.858 m², 354–402 m n. m., naklon 34 %, jugovzhodna lega).
+Primer: parceli 856/1 in 856/2, k. o. 1432 Korita (skupaj 3.956 m², 354–402 m n. m., naklon 33 %, jugovzhodna lega).
 Objavljen model: https://claude.ai/artifact/UpHUAZ2riVSnde1rKVB5Ev
 
 ## Datoteke
