@@ -101,14 +101,14 @@ label.sl input{width:110px}
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const D=window.DATA, G=D.grid, ST=D.stats;
 // Objekti iz katastra stavb (GURS) in 5 m pas okoli njih: tu ne sadimo.
 const BLD=D.buildings||[];function blocked(x,z){return BLD.some(b=>inPoly(b.band,x,z))}
 D.trees=D.trees.filter(t=>!blocked(t.p[0],t.p[2]));D.swales=D.swales.map(w=>Object.assign({},w,{s:w.s.filter(q=>!blocked((q[0]+q[3])/2,(q[2]+q[5])/2))}));
-const SPC={'Jablana bobovec':'#2e7d32','Jablana kanadka':'#558b2f','Jablana carjevič':'#7cb342','Jablana krivopecelj':'#00897b','Jablana jonatan':'#43a047','Jablana boskop':'#9e9d24','Hruška tepka':'#1565c0','Hruška viljamovka':'#4f83cc','Češnja (sladka)':'#c62828',
-'Češplja (domača)':'#6a1b9a','Sliva renkloda':'#ab47bc','Kutina':'#f9a825','Vinogradniška breskev':'#ef6c00','Mušmula':'#8d6e63','Kovačnik (Amelanchier)':'#d81b60','Sibirska akacija (dušikovec)':'#90a4ae','Goumi (dušikovec)':'#b0bec5',
-'Črni ribez':'#37474f','Rdeči ribez':'#e53935','Josta':'#5d4037','Kosmulja':'#9ccc65','Aronija':'#4527a0','Malina':'#f06292',
-'Sivka':'#9575cd','Žajbelj':'#a5b5a0','Timijan':'#c5a3b5','Origano':'#c0ca33','Šetraj':'#8bc34a','Rožmarin':'#4db6ac','Drobnjak':'#ce93d8','Melisa':'#aed581','Peteršilj':'#2e7d32','Luštrek':'#827717','Koper':'#dce775','Meta (v koritu)':'#26a69a','Leska':'#a1887f','Dren':'#ffb300','Šipek':'#ff7043','Črni bezeg':'#263238','Rakitovec':'#ffa726'};
+// barva vrste je barva plodov ali cvetov, v seznamu in v 3D
+const SPC={'Jablana bobovec':'#d94a3a','Jablana kanadka':'#c9a23a','Jablana carjevič':'#e8784a','Jablana krivopecelj':'#b8402e','Jablana jonatan':'#e0503f','Jablana boskop':'#b48a3c','Hruška tepka':'#a8a13a','Hruška viljamovka':'#d3c24a','Češnja (sladka)':'#9e1b32','Češplja (domača)':'#5b3f8f','Sliva renkloda':'#8fbf4a','Kutina':'#e6c229','Vinogradniška breskev':'#f08a6a','Mušmula':'#8a6a3a','Kovačnik (Amelanchier)':'#4a6fb0','Sibirska akacija (dušikovec)':'#f2d64b','Goumi (dušikovec)':'#c96a6a','Črni ribez':'#2e2a40','Rdeči ribez':'#c8283c','Josta':'#5a3050','Kosmulja':'#8db84a','Aronija':'#3a2f5a','Malina':'#d8456b','Sivka':'#8e7cc3','Žajbelj':'#9aa88a','Timijan':'#b07aa1','Origano':'#a0b05a','Šetraj':'#7f9a6a','Rožmarin':'#5f8a7a','Drobnjak':'#9b7bd4','Melisa':'#9fd36a','Peteršilj':'#3fa34d','Luštrek':'#6b8f3a','Koper':'#c7d65a','Meta (v koritu)':'#4fc79a','Leska':'#8a6a3d','Dren':'#c0392b','Šipek':'#e0604a','Črni bezeg':'#3d3550','Rakitovec':'#f39c12'};
+const lowP=matchMedia('(pointer:coarse)').matches;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ---- header + side text
 const chips=[['Površina',ST.area.toLocaleString('sl-SI')+' m²'],['Višina',ST.zmin.toFixed(0)+'–'+ST.zmax.toFixed(0)+' m n. m.'],['Naklon',ST.slope+' % ('+ST.deg+'°)'],['Lega','jugovzhodna ('+ST.az+'°)']];
@@ -133,13 +133,13 @@ const R=D.ring;function inside(x,z){let c=false;for(let k=0;k<R.length-1;k++){co
 // ---- renderer
 const view=document.getElementById('view');let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}catch(e){document.getElementById('err').style.display='flex';throw e}
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.setPixelRatio(Math.min(devicePixelRatio,lowP?1.5:2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;
 view.appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xdfe8e2,220,520);
 const camera=new THREE.PerspectiveCamera(42,1,0.5,2000);
 const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*0.48;controls.minDistance=10;controls.maxDistance=420;
 scene.add(new THREE.HemisphereLight(0xeaf3ff,0x5b5140,0.9));
-const sun=new THREE.DirectionalLight(0xfff3dd,2.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-110;sc.right=110;sc.top=120;sc.bottom=-120;sc.near=1;sc.far=500;sun.shadow.bias=-0.0006;scene.add(sun);scene.add(sun.target);
+const sun=new THREE.DirectionalLight(0xfff3dd,2.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-110;sc.right=110;sc.top=120;sc.bottom=-120;sc.near=1;sc.far=500;sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.03;scene.add(sun);scene.add(sun.target);
 // ---- terrain
 function terrainGeom(){const g=new THREE.BufferGeometry();const pos=[],col=[],idx=[];const cIn=new THREE.Color('#8fae5c'),cOut=new THREE.Color('#b7c49a'),cMul=new THREE.Color('#7d8a4c');
 for(let j=0;j<G.ny;j++)for(let i=0;i<G.nx;i++){const x=gx(i),z=gz(j),y=H[j*G.nx+i];pos.push(x,y,z);const ins=inside(x,z);const c=ins?cIn.clone().lerp(cMul,((i*7+j*13)%10)/30):cOut;col.push(c.r,c.g,c.b)}
@@ -171,36 +171,51 @@ const segs=[];for(const s of D.swales)for(const q of s.s)if(inZone((q[0]+q[3])/2
 buildSwale();scene.add(swale);
 // ---- plants
 const NFIX=/dušikovec/;
-const SPEC={canopy:{r:4,h:7.5,tr:0.18,th:1.8},low:{r:2.4,h:4.5,tr:0.11,th:1.1},nfix:{r:2.0,h:3.8,tr:0.09,th:0.7},shrub:{r:0.8,h:1.5,tr:0,th:0},herb:{r:0.65,h:0.55,tr:0,th:0},hedge:{r:1.3,h:3.0,tr:0,th:0}};
-const crownG=new THREE.IcosahedronGeometry(1,2),trunkG=new THREE.CylinderGeometry(0.7,1,1,7);
-const meshes={};const trunkMat=new THREE.MeshStandardMaterial({color:'#6b5039',roughness:1});
-const guild=new THREE.Group();scene.add(guild);
-const comfG=new THREE.SphereGeometry(0.45,8,6),dafG=new THREE.SphereGeometry(0.16,6,4);
-const comfMat=new THREE.MeshStandardMaterial({color:COL.comfrey,roughness:0.9}),dafMat=new THREE.MeshStandardMaterial({color:COL.daff,roughness:0.6,emissive:'#4a3a00'});
-const nD=14;let plants=[],can=[],comf=null,daf=null;
+const SPEC={canopy:{r:4,h:7.5},low:{r:2.4,h:4.5},nfix:{r:2.0,h:3.8},shrub:{r:0.8,h:1.5},herb:{r:0.65,h:0.55},hedge:{r:1.3,h:3.0}};
+// Izris rastlin je skupen z novogradnja.fotra.net; vir je rastline.js, vstavi ga build.py.
+const RAST=(()=>{
+/*RASTLINE*/
+SPEC['Sliva renkloda']=SPEC['Renkloda'];
+return{PARTS,rnd,specOf,genTree,genShrub,genHerb,plastiRastlin}})();
+const envTex=(()=>{const pm=new THREE.PMREMGenerator(renderer),t=pm.fromScene(new RoomEnvironment(renderer),0.04).texture;pm.dispose();return t})();
+const hitG=new THREE.IcosahedronGeometry(1,1),hitMat=new THREE.MeshBasicMaterial({visible:false});
+const meshes={};  // nevidne krošnje za klik na rastlino
+const GILDA={gabez:{r:0.45,h:0.55},cebul:{r:0.16,h:0.38}},nD=14;
+let plants=[],can=[],green=[],layers=[];  // green: rastline in gilde, layers: narisane plasti (les, listi, plodovi, cvetovi)
 const labels=new THREE.Group();scene.add(labels);let labelOf=[];
 function mkLabel(txt,big){const cv=document.createElement('canvas');const fs=big?44:36;const ctx=cv.getContext('2d');ctx.font=`600 ${fs}px Inter, system-ui, sans-serif`;const w=Math.ceil(ctx.measureText(txt).width)+28;cv.width=w;cv.height=fs+22;const c2=cv.getContext('2d');c2.font=`600 ${fs}px Inter, system-ui, sans-serif`;c2.fillStyle='rgba(255,255,255,0.92)';c2.beginPath();c2.roundRect(0,0,w,cv.height,14);c2.fill();c2.fillStyle='#1f2420';c2.textBaseline='middle';c2.fillText(txt,14,cv.height/2+2);
 const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true}));const h=big?1.6:1.2;sp.scale.set(h*w/cv.height,h,1);sp.renderOrder=10;return sp}
 const short=s=>s.replace('Jablana ','J. ').replace('Hruška ','H. ').replace(' (dušikovec)','').replace(' (sladka)','').replace(' (domača)','').replace(' (Amelanchier)','');
-function buildPlants(){for(const k in meshes){const{cm,tm}=meshes[k];scene.remove(cm);cm.material.dispose();cm.dispose();if(tm){scene.remove(tm);tm.dispose()}}
+function buildPlants(){for(const k in meshes){scene.remove(meshes[k].cm);meshes[k].cm.dispose()}
+for(const{im}of layers){scene.remove(im);im.geometry.dispose();im.material.dispose();im.dispose()}
 plants=D.trees.map(t=>({...t,kind:t.k==='low'&&NFIX.test(t.sp)?'nfix':t.k}));
-for(const kind of Object.keys(SPEC)){const list=plants.filter(p=>p.kind===kind);const cm=new THREE.InstancedMesh(crownG,new THREE.MeshStandardMaterial({color:'#ffffff',roughness:0.85,flatShading:true}),list.length);cm.castShadow=true;cm.receiveShadow=true;cm.userData={list};
-const c=new THREE.Color();list.forEach((p,i)=>{c.set(SPC[p.sp]||COL[kind]);cm.setColorAt(i,c)});
-let tm=null;if(SPEC[kind].th>0){tm=new THREE.InstancedMesh(trunkG,trunkMat,list.length);tm.castShadow=true}
-meshes[kind]={cm,tm,list};scene.add(cm);if(tm)scene.add(tm)}
+for(const kind of Object.keys(SPEC)){const list=plants.filter(p=>p.kind===kind);const cm=new THREE.InstancedMesh(hitG,hitMat,list.length);meshes[kind]={cm,list};scene.add(cm)}
 can=plants.filter(p=>p.kind==='canopy');
-if(comf){guild.remove(comf);guild.remove(daf);comf.dispose();daf.dispose()}
-comf=new THREE.InstancedMesh(comfG,comfMat,can.length*4);daf=new THREE.InstancedMesh(dafG,dafMat,can.length*nD);guild.add(comf,daf);
+// gilda: 4 gabezi ob deblu, narcise in česen izmenično na kapnem robu
+const gilda=can.flatMap(host=>[...Array(4)].map((_,k)=>({kind:'guild',sp:'Gabez',host,a:k*Math.PI/2+0.4,d:GILDA.gabez})).concat([...Array(nD)].map((_,k)=>({kind:'guild',sp:k%2?'Česen':'Narcise',host,a:k/nD*Math.PI*2,rob:true,d:GILDA.cebul}))));
+green=[...plants,...gilda];const{PARTS,rnd}=RAST;
+PARTS.seg=[];PARTS.vej=[];PARTS.fruit=[];PARTS.jagode=[];for(const k in PARTS.leaf)PARTS.leaf[k]=[];for(const k in PARTS.flower)PARTS.flower[k]=[];
+// vsak primerek zraste malo drugače; h in r sta mera odrasle rastline
+green.forEach((p,pi)=>{const d=p.d||SPEC[p.kind],ces=/^Češnja/.test(p.sp),S=RAST.specOf(p);p.h=d.h*(0.85+rnd()*0.3)*(ces?1.2:1);p.r=d.r*(0.82+rnd()*0.36);
+p.q=new THREE.Quaternion().setFromEuler(new THREE.Euler((rnd()-.5)*.1,rnd()*6.283,(rnd()-.5)*.1));
+(S.f==='tree'?RAST.genTree:S.f==='shrub'?RAST.genShrub:RAST.genHerb)(pi,p,S,p.h,p.r)});
+const v=new THREE.Vector3();
+layers=RAST.plastiRastlin().map(([,geo,mat,list,shadow,recv])=>{mat.envMap=envTex;const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((x,i)=>im.setColorAt(i,x.c));im.castShadow=shadow;im.receiveShadow=recv;im.frustumCulled=false;scene.add(im);
+if(list[0].s){const a=new Float32Array(list.length*3);list.forEach((x,i)=>v.copy(x.s).applyQuaternion(green[x.pi].q).toArray(a,i*3));geo.setAttribute('smer',new THREE.InstancedBufferAttribute(a,3))}
+return{im,list}});
 for(const sp of labelOf){labels.remove(sp);sp.material.map.dispose();sp.material.dispose()}labelOf=[];
 for(const kind of ['canopy','low','nfix']){meshes[kind].list.forEach(p=>{const sp=mkLabel(short(p.sp),kind==='canopy');sp.userData={p,kind};labels.add(sp);labelOf.push(sp)})}}
 const o3=new THREE.Object3D();let YEAR=12;
 function grow(kind,y){const t=Math.min(1,y/({canopy:15,low:8,nfix:5,shrub:3,hedge:5,herb:1}[kind]));return Math.max(0.12,Math.pow(t,0.85))}
-function placePlants(){for(const kind of Object.keys(meshes)){const{cm,tm,list}=meshes[kind];const S=SPEC[kind];const g=grow(kind,YEAR);list.forEach((p,i)=>{const[x,,z]=p.p;const y0=hAt(x,z);const off=(hidden.has(p.sp)||!inZone(x,z))?0.0001:1;const r=S.r*g*off,h=Math.max(0.6,S.h*g),th=S.th*Math.max(0.35,g);
-o3.position.set(x,y0+th+(h-th)*0.5,z);o3.scale.set(r,(h-th)*0.55,r);o3.rotation.set(0,i,0);o3.updateMatrix();cm.setMatrixAt(i,o3.matrix);
-o3.scale.y*=off;o3.updateMatrix();cm.setMatrixAt(i,o3.matrix);if(tm){o3.position.set(x,y0+th/2,z);const tr=S.tr*Math.max(0.4,g)*1.6*off;o3.scale.set(tr,(th+0.2)*off,tr);o3.rotation.set(0,0,0);o3.updateMatrix();tm.setMatrixAt(i,o3.matrix)}});cm.instanceMatrix.needsUpdate=true;if(tm)tm.instanceMatrix.needsUpdate=true;cm.computeBoundingSphere()}
-const g=grow('canopy',YEAR);can.forEach((p,i)=>{const[x,,z]=p.p;const gs=(hidden.has(p.sp)||!inZone(x,z))?0.0001:1;for(let k=0;k<4;k++){const a=k*Math.PI/2+0.4,r=1.8;const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;o3.position.set(px,hAt(px,pz)+0.25,pz);o3.scale.set(gs,0.6*gs,gs);o3.rotation.set(0,0,0);o3.updateMatrix();comf.setMatrixAt(i*4+k,o3.matrix)}
-const rd=Math.max(2.2,4*g*0.95);for(let k=0;k<nD;k++){const a=k/nD*Math.PI*2;const px=x+Math.cos(a)*rd,pz=z+Math.sin(a)*rd;o3.position.set(px,hAt(px,pz)+0.12,pz);o3.scale.set(gs,gs,gs);o3.updateMatrix();daf.setMatrixAt(i*nD+k,o3.matrix)}});comf.instanceMatrix.needsUpdate=true;daf.instanceMatrix.needsUpdate=true}
-function placeLabels(){for(const sp of labelOf){const{p,kind}=sp.userData;const S=SPEC[kind];const g=grow(kind,YEAR);const[x,,z]=p.p;sp.position.set(x,hAt(x,z)+Math.max(0.6,S.h*g)+1.2,z);sp.visible=showLabels&&!drawing&&!terrainOnly&&!hidden.has(p.sp)&&inZone(x,z)&&layerOn[kind==='canopy'?'canopy':'low']}}
+let dirty=true;  // plasti se osvežijo enkrat pred naslednjo sliko
+function placePlants(){dirty=true;for(const kind of Object.keys(meshes)){const{cm,list}=meshes[kind];const g=grow(kind,YEAR);list.forEach((p,i)=>{const[x,,z]=p.p;const off=(hidden.has(p.sp)||!inZone(x,z))?0.0001:1;const h=p.h*g,r=p.r*g*off;
+o3.position.set(x,hAt(x,z)+h*0.55,z);o3.scale.set(r,h*0.5*off,r);o3.rotation.set(0,0,0);o3.updateMatrix();cm.setMatrixAt(i,o3.matrix)});cm.instanceMatrix.needsUpdate=true;cm.computeBoundingSphere()}}
+function placeLayers(){dirty=false;const Z=new THREE.Matrix4().makeScale(0,0,0),W=new THREE.Matrix4(),v=new THREE.Vector3(),s=new THREE.Vector3(),LAY={nfix:'low'},gC=grow('canopy',YEAR);
+const T=green.map(p=>{const t=p.host||p;let[x,,z]=t.p;if(terrainOnly||!layerOn[LAY[p.kind]||p.kind]||(p.host&&!layerOn.canopy)||hidden.has(t.sp)||!inZone(x,z))return null;
+if(p.host){const d=p.rob?Math.max(2.2,p.host.r*gC*0.95):1.8;x+=Math.cos(p.a)*d;z+=Math.sin(p.a)*d}
+const g=p.host?1:grow(p.kind,YEAR);return{g,m:new THREE.Matrix4().compose(v.set(x,hAt(x,z),z),p.q,s.setScalar(g))}});
+for(const{im,list}of layers){list.forEach((x,i)=>{const t=T[x.pi];im.setMatrixAt(i,!t||(x.f&&t.g<0.45)?Z:W.multiplyMatrices(t.m,x.m))});im.instanceMatrix.needsUpdate=true}}
+function placeLabels(){for(const sp of labelOf){const{p,kind}=sp.userData;const g=grow(kind,YEAR);const[x,,z]=p.p;sp.position.set(x,hAt(x,z)+p.h*g+1.2,z);sp.visible=showLabels&&!drawing&&!terrainOnly&&!hidden.has(p.sp)&&inZone(x,z)&&layerOn[kind==='canopy'?'canopy':'low']}}
 let showLabels=true;
 buildPlants();placePlants();
 // ---- planner (re-plan inside the parcel or the marked area)
@@ -253,9 +268,9 @@ camera.position.set(...VIEWS.bird.p);controls.target.set(...VIEWS.bird.t);
 // ---- UI
 const press=(b,v)=>b.setAttribute('aria-pressed',String(v));
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(x=>press(x,x===b));go(b.dataset.view)}));
-const layerObjs={canopy:()=>[meshes.canopy.cm,meshes.canopy.tm,guild],low:()=>[meshes.low.cm,meshes.low.tm,meshes.nfix.cm,meshes.nfix.tm],shrub:()=>[meshes.shrub.cm],herb:()=>[meshes.herb.cm],hedge:()=>[meshes.hedge.cm],guild:()=>[guild],swale:()=>[swale]};
+const layerObjs={canopy:()=>[meshes.canopy.cm],low:()=>[meshes.low.cm,meshes.nfix.cm],shrub:()=>[meshes.shrub.cm],herb:()=>[meshes.herb.cm],hedge:()=>[meshes.hedge.cm],swale:()=>[swale]};
 const layerOn={herb:true,canopy:true,low:true,shrub:true,hedge:true,guild:true,swale:true};let terrainOnly=false;
-function applyVis(){for(const k in layerObjs)for(const o of layerObjs[k]())if(o)o.visible=false;for(const k in layerObjs){if(!layerOn[k]||terrainOnly)continue;for(const o of layerObjs[k]())if(o)o.visible=true}if(!layerOn.guild||!layerOn.canopy||terrainOnly)guild.visible=false;iso.visible=terrainOnly;person.visible=!terrainOnly;outer.visible=!terrainOnly;if(typeof placeLabels==='function')placeLabels()}
+function applyVis(){dirty=true;for(const k in layerObjs)for(const o of layerObjs[k]())if(o)o.visible=false;for(const k in layerObjs){if(!layerOn[k]||terrainOnly)continue;for(const o of layerObjs[k]())if(o)o.visible=true}iso.visible=terrainOnly;person.visible=!terrainOnly;outer.visible=!terrainOnly;if(typeof placeLabels==='function')placeLabels()}
 document.querySelectorAll('[data-layer]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.layer;layerOn[k]=!layerOn[k];press(b,layerOn[k]);applyVis()}));
 const tb=document.getElementById('terrainBtn');tb.addEventListener('click',()=>{terrainOnly=!terrainOnly;press(tb,terrainOnly);applyVis();info.style.display='none';if(terrainOnly){document.querySelectorAll('[data-view]').forEach(x=>press(x,x.dataset.view==='top'));go('top')}});
 const legEl=document.getElementById('leg');const refresh=()=>{placePlants();placeLabels()};
@@ -355,7 +370,7 @@ const kind=Object.keys(meshes).find(k=>meshes[k].cm===hit.object);const p=meshes
 const SHN={'Črni ribez':'Prenese polsenco, zato stoji ob robu krošnje.','Rdeči ribez':'Prenese polsenco, zato stoji ob robu krošnje.','Josta':'Prenese polsenco, zato stoji ob robu krošnje.','Kosmulja':'Prenese polsenco, zato stoji ob robu krošnje.','Aronija':'Rada ima sonce; stoji v odprti vrzeli.','Malina':'Rada ima sonce; stoji v odprti vrzeli. Omeji poganjke.','Sivka':'Sončna, suha vrzel. Privablja čebele za opraševanje sadja.','Žajbelj':'Sončna, suha vrzel; odganja nekatere škodljivce.','Timijan':'Sončna, suha vrzel; nizka talna odeja, cvet za opraševalce.','Origano':'Sončna, suha vrzel; cvet privablja koristne žuželke.','Šetraj':'Sončna, suha vrzel; trajni (gorski) šetraj.','Rožmarin':'Najbolj sončno, zavetno mesto. Na ~370 m pozimi pokrij ali goji v loncu.','Drobnjak':'Vlažnejša tla nad jarkom; odganja listne uši.','Melisa':'Polsenca nad jarkom; privablja čebele.','Peteršilj':'Vlažnejša tla nad jarkom; dvoleten, pusti da se sam zaseje.','Luštrek':'Globoka, vlažna tla nad jarkom; zraste do 2 m.','Koper':'Nad jarkom; cvet privablja plenilce uši.','Meta (v koritu)':'Vlažno mesto nad jarkom; sadi v zakopano korito, sicer preraste.'};const nt=SHN[p.sp]||NOTE[kind];info.innerHTML=`<b>${p.sp}</b><div class="q">${LAYERNAME[kind]} · ${p.z.toFixed(1)} m n. m.</div><div style="margin-top:6px">${nt}</div>`;info.style.display='block'});
 // ---- resize + loop
 new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}).observe(view);
-function loop(now){requestAnimationFrame(loop);if(anim){const t=Math.min(1,(now-anim.s)/1100),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;camera.position.lerpVectors(anim.p0,anim.p1,e);controls.target.lerpVectors(anim.t0,anim.t1,e);if(t>=1)anim=null}controls.update();renderer.render(scene,camera)}
+function loop(now){requestAnimationFrame(loop);if(anim){const t=Math.min(1,(now-anim.s)/1100),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;camera.position.lerpVectors(anim.p0,anim.p1,e);controls.target.lerpVectors(anim.t0,anim.t1,e);if(t>=1)anim=null}controls.update();if(dirty)placeLayers();renderer.render(scene,camera)}
 applyVis();applyZone();requestAnimationFrame(loop);
 </script>
 </body>

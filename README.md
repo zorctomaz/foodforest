@@ -17,7 +17,8 @@ Objavljen model: https://claude.ai/artifact/UpHUAZ2riVSnde1rKVB5Ev
 | `plan.py` | Razporeditev visokih in nizkih dreves ter grmovnic po plastnicah |
 | `assign.py` | Vrste po višinskih pasovih in senci, jarki, začimbnice; izvozi `data.json` |
 | `sadovnjak.src.html` | Predloga 3D strani (Three.js r160) |
-| `build.py` | Vstavi `data.json` v predlogo in naredi `sadovnjak.html` |
+| `rastline.js` | Izris rastlin (listi, veje, plodovi, cvetovi); nespremenjena kopija `src/rastline.js` iz repozitorija `novogradnja` |
+| `build.py` | Vstavi `data.json` in `rastline.js` v predlogo in naredi `sadovnjak.html` in `model.html` |
 
 ## Gradnja
 
@@ -29,7 +30,7 @@ python3 build.py
 
 ## Funkcije 3D strani
 
-- barve in napisi po vrstah, seznam s kljukicami za prikaz posameznih vrst
+- realistične rastline po vrstah (enak izris kot na novogradnja.fotra.net), napisi, seznam s kljukicami za prikaz posameznih vrst
 - sloji (visoka in nizka drevesa, grmovnice, začimbnice, živa meja, gilde, jarki)
 - rast od 1. do 20. leta, sonce po urah, pogled »Samo teren« z izohipsami
 - označevanje več območij sadovnjaka, ponovna razporeditev znotraj njih in »Zgradi znova« za novo različico
